@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
 
 import 'art.dart';
@@ -373,8 +373,9 @@ class _HomeState extends State<Home> {
       'Beli $id?',
       '$cost Gold · Sisa ${p.gold - cost} Gold',
       'Beli',
-    ))
+    )) {
       return;
+    }
     await update(p.buy(id));
     if (mounted && p.error == null) {
       setState(() => trial = null);
