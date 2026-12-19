@@ -1,0 +1,150 @@
+kucing:Hewan yang mengeong
+anjing:Penjaga rumah yang menggonggong
+kelinci:Telinga panjang dan suka melompat
+gajah:Memiliki belalai
+jerapah:Hewan berleher sangat panjang
+singa:Raja hutan bersurai
+zebra:Mirip kuda dengan belang hitam putih
+badak:Hewan besar bercula
+harimau:Kucing besar berloreng
+burung:Hewan bersayap dan berparuh
+ayam:Unggas yang berkokok
+bebek:Unggas berkaki selaput
+ular:Melata tanpa kaki
+ikan:Bernapas menggunakan insang
+katak:Berubah dari berudu
+paus:Mamalia laut berukuran raksasa
+hiu:Predator laut bergigi tajam
+semut:Serangga kecil yang berbaris
+lebah:Penghasil madu
+nyamuk:Serangga yang bisa menularkan demam berdarah
+laba:Bisa berarti keuntungan usaha
+ulat:Tahap sebelum menjadi kepompong
+unta:Hewan berpunuk di gurun
+kuda:Tunggangan yang meringkik
+sapi:Penghasil susu yang melenguh
+apel:Buah merah atau hijau yang renyah
+pisang:Buah kuning yang tumbuh dalam sisir
+anggur:Buah kecil bergerombol
+mangga:Buah dengan varietas harum manis
+nanas:Buah bermata banyak dan bermahkota
+durian:Buah berduri dengan aroma kuat
+rambutan:Buah merah berambut
+jeruk:Buah sitrus berulas
+semangka:Buah besar berair dengan kulit hijau
+pepaya:Buah lonjong dengan banyak biji hitam
+kelapa:Buah yang menghasilkan santan
+wortel:Sayuran jingga kaya beta karoten
+kubis:Sayuran bulat berdaun berlapis
+bayam:Sayuran hijau kesukaan Popeye
+cabai:Bahan pedas untuk sambal
+bawang:Bumbu berumbi berlapis
+garam:Bumbu berasa asin
+gula:Pemanis dari tebu
+kopi:Minuman seduh berkafein dari biji sangrai
+teh:Minuman seduh dari pucuk daun
+susu:Minuman putih sumber kalsium
+roti:Makanan panggang dari adonan tepung
+nasi:Beras yang sudah dimasak
+telur:Cikal bakal anak ayam
+keju:Olahan susu untuk taburan piza
+meja:Tempat menaruh piring saat makan
+kursi:Tempat duduk bersandaran
+kasur:Alas empuk untuk tidur
+bantal:Penyangga kepala saat tidur
+selimut:Kain penghangat saat tidur
+pintu:Jalan masuk ke ruangan
+jendela:Bukaan dinding untuk cahaya
+atap:Pelindung bagian atas rumah
+lantai:Permukaan ruangan yang dipijak
+kunci:Pembuka gembok
+lampu:Alat penerangan
+kipas:Alat penghasil angin
+cermin:Tempat melihat pantulan diri
+sapu:Alat untuk membersihkan debu di lantai
+sabun:Pembersih yang berbusa
+handuk:Kain pengering tubuh
+sendok:Alat makan untuk menyendok kuah
+garpu:Alat makan bergigi
+pisau:Alat pemotong bermata tajam
+piring:Wadah datar untuk makanan
+gelas:Wadah minum tanpa gagang
+kompor:Alat memasak penghasil panas
+kulkas:Lemari pendingin makanan
+ember:Wadah air dengan pegangan
+tangga:Susunan pijakan untuk naik
+buku:Kumpulan halaman berjilid
+pensil:Alat tulis yang perlu diraut
+penghapus:Penghilang tulisan pensil
+penggaris:Alat membuat garis lurus
+gunting:Alat potong dengan dua bilah
+kertas:Lembaran untuk menulis atau menggambar
+sekolah:Tempat murid belajar
+guru:Pengajar di kelas
+dokter:Profesi yang mendiagnosis penyakit
+petani:Orang yang mengolah sawah
+nelayan:Pencari ikan di laut
+pilot:Pengemudi pesawat
+masinis:Pengemudi kereta api
+koki:Ahli memasak
+arsitek:Perancang bangunan
+pelukis:Seniman yang memakai kanvas
+penulis:Orang yang mengarang buku
+perawat:Tenaga kesehatan yang merawat pasien
+polisi:Petugas penegak hukum
+hakim:Pengambil putusan di pengadilan
+kamera:Alat untuk memotret
+komputer:Perangkat pengolah data
+telepon:Alat komunikasi suara jarak jauh
+layar:Permukaan penampil gambar digital
+baterai:Penyimpan energi listrik portabel
+matahari:Bintang pusat tata surya
+bulan:Satelit alami bumi
+bintang:Benda langit yang memancarkan cahaya sendiri
+awan:Kumpulan titik air di langit
+hujan:Air yang turun dari awan
+pelangi:Busur warna di langit
+petir:Kilat disertai guruh
+angin:Udara yang bergerak
+salju:Kristal es yang turun dari langit
+kabut:Awan di dekat permukaan tanah
+gunung:Bentang alam tinggi berpuncak
+lembah:Dataran rendah di antara bukit
+sungai:Aliran air menuju muara
+danau:Genangan air luas dikelilingi daratan
+laut:Hamparan air asin
+pantai:Tepi laut
+pulau:Daratan dikelilingi air
+hutan:Kawasan yang dipenuhi pepohonan
+gurun:Wilayah kering minim hujan
+ombak:Gelombang di permukaan laut
+pasir:Butiran batuan halus
+akar:Bagian tumbuhan yang menyerap air
+daun:Bagian hijau tempat fotosintesis
+bunga:Bagian tanaman yang sering harum
+buah:Bagian tanaman yang membungkus biji
+sepeda:Kendaraan roda dua dengan pedal
+mobil:Kendaraan roda empat untuk keluarga
+kapal:Kendaraan besar yang berlayar
+pesawat:Kendaraan udara bersayap
+kereta:Kendaraan yang berjalan di rel
+bandara:Tempat pesawat lepas landas
+terminal:Tempat bus memulai perjalanan
+stasiun:Tempat naik kereta
+pelabuhan:Tempat kapal bersandar
+jembatan:Penghubung dua sisi sungai
+helm:Pelindung kepala pengendara motor
+payung:Pelindung hujan bertangkai
+sepatu:Alas kaki tertutup
+topi:Penutup kepala yang sering berlidah
+jaket:Pakaian luar penghangat
+celana:Pakaian untuk kedua tungkai
+gelang:Perhiasan pergelangan tangan
+kalung:Perhiasan di leher
+cincin:Perhiasan jari
+dompet:Tempat menyimpan uang di saku
+gitar:Alat musik petik enam senar
+piano:Alat musik bertuts hitam putih
+biola:Alat musik gesek di bahu
+seruling:Alat musik tiup berlubang
+gendang:Alat musik pukul berlapis kulit

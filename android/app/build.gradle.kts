@@ -1,8 +1,17 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+val signingFile = rootProject.file("key.properties")
+val signing = Properties().apply {
+    if (signingFile.isFile) signingFile.inputStream().use { load(it) }
+}
+fun credential(key: String, env: String) = System.getenv(env) ?: signing.getProperty(key)
+val releaseStore = credential("storeFile", "LOGIQ_KEYSTORE")
 
 android {
     namespace = "com.dimsseung.logiq"
@@ -15,7 +24,6 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "com.dimsseung.logiq"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
@@ -29,11 +37,19 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (releaseStore != null) {
+            create("production") {
+                storeFile = rootProject.file(releaseStore)
+                storePassword = credential("storePassword", "KEYSTORE_STORE_PASSWORD")
+                keyAlias = credential("keyAlias", "KEYSTORE_KEY_ALIAS")
+                keyPassword = credential("keyPassword", "KEYSTORE_KEY_PASSWORD")
+            }
+        }
+    }
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("production")
         }
     }
 }

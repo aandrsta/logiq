@@ -1,0 +1,800 @@
+0|cat||kucing|I saw a cat.
+0|dog||anjing|Our dog loves to run.
+0|bird||burung|A bird is singing.
+0|duck||bebek|The duck swims in the pond.
+0|horse||kuda|She rides a horse.
+0|fish||ikan|A fish swims past.
+0|cow||sapi|The cow eats grass.
+0|sheep||domba|We saw three sheep.
+0|rabbit||kelinci|A rabbit hopped away.
+0|mouse||tikus|The mouse hid under a chair.
+0|red||merah|My favorite color is red.
+0|blue||biru|My favorite color is blue.
+0|white||putih|My favorite color is white.
+0|yellow||kuning|My favorite color is yellow.
+0|green||hijau|My favorite color is green.
+0|black||hitam|My favorite color is black.
+0|brown||cokelat|My favorite color is brown.
+0|pink||merah muda|My favorite color is pink.
+0|purple||ungu|My favorite color is purple.
+0|gray||abu-abu|My favorite color is gray.
+0|hand||tangan|This is my hand.
+0|foot||kaki|This is my foot.
+0|finger||jari|This is my finger.
+0|nose||hidung|This is my nose.
+0|tooth||gigi|This is my tooth.
+0|mouth||mulut|This is my mouth.
+0|eye||mata|This is my eye.
+0|hair||rambut|This is my hair.
+0|head||kepala|This is my head.
+0|ear||telinga|This is my ear.
+0|rice||nasi|I ate rice.
+0|bread||roti|He baked bread.
+0|milk||susu|She drinks milk.
+0|water||air|Please bring water.
+0|meat||daging|We cooked the meat.
+0|apple||apel|I ate an apple.
+0|grape||anggur|Try a grape.
+0|banana||pisang|Peel the banana.
+0|salt||garam|Add some salt.
+0|sugar||gula|We need sugar.
+0|school||sekolah|Look at the school.
+0|house||rumah|Look at the house.
+0|door||pintu|Look at the door.
+0|window||jendela|Look at the window.
+0|table||meja|Look at the table.
+0|chair||kursi|Look at the chair.
+0|bed||ranjang|Look at the bed.
+0|clock||jam|Look at the clock.
+0|wall||dinding|Look at the wall.
+0|floor||lantai|Look at the floor.
+0|sky||langit|The sky is clear.
+0|sun||matahari|The sun is bright.
+0|moon||bulan|The moon is full.
+0|star||bintang|I see a star.
+0|cloud||awan|A cloud covered the sun.
+0|rain||hujan|We heard the rain.
+0|sea||laut|The sea is calm.
+0|tree||pohon|I planted a tree.
+0|flower||bunga|The flower is red.
+0|grass||rumput|The grass is wet.
+0|read||membaca|I want to read.
+0|write||menulis|I want to write.
+0|eat||makan|I want to eat.
+0|drink||minum|I want to drink.
+0|sleep||tidur|I want to sleep.
+0|sit||duduk|I want to sit.
+0|walk||berjalan|I want to walk.
+0|run||berlari|I want to run.
+0|jump||melompat|I want to jump.
+0|sing||bernyanyi|I want to sing.
+0|big||besar|It looks big.
+0|small||kecil|It looks small.
+0|long||panjang|It looks long.
+0|short||pendek|It looks short.
+0|hot||panas|It looks hot.
+0|cold||dingin|It looks cold.
+0|happy||senang|It looks happy.
+0|sad||sedih|It looks sad.
+0|new||baru|It looks new.
+0|old||tua|It looks old.
+0|father||ayah|This is my father.
+0|mother||ibu|This is my mother.
+0|son||anak laki-laki|This is my son.
+0|daughter||anak perempuan|This is my daughter.
+0|friend||teman|This is my friend.
+0|teacher||guru|This is my teacher.
+0|student||murid|This is my student.
+0|baby||bayi|This is my baby.
+0|boy||bocah laki-laki|This is my boy.
+0|girl||bocah perempuan|This is my girl.
+0|car||mobil|I can see a car.
+0|bus||bus|I can see a bus.
+0|train||kereta|I can see a train.
+0|bicycle||sepeda|I can see a bicycle.
+0|book||buku|I can see a book.
+0|pencil||pensil|I can see a pencil.
+0|shoes||sepatu|I can see a shoes.
+0|shirt||kemeja|I can see a shirt.
+0|hat||topi|I can see a hat.
+0|bag||tas|I can see a bag.
+1|borrow||meminjam|Can I borrow your pen?
+1|lend||meminjamkan|Please lend me a book.
+1|deliver||mengantar|We deliver food.
+1|repair||memperbaiki|I can repair it.
+1|prepare||menyiapkan|We prepare lunch.
+1|collect||mengumpulkan|They collect stamps.
+1|invite||mengundang|Let’s invite her.
+1|choose||memilih|Please choose one.
+1|avoid||menghindari|Avoid the road.
+1|protect||melindungi|Protect your eyes.
+1|journey||perjalanan|Tell me about your journey.
+1|luggage||bagasi|Tell me about your luggage.
+1|ticket||tiket|Tell me about your ticket.
+1|airport||bandara|Tell me about your airport.
+1|passport||paspor|Tell me about your passport.
+1|destination||tujuan|Tell me about your destination.
+1|passenger||penumpang|Tell me about your passenger.
+1|departure||keberangkatan|Tell me about your departure.
+1|arrival||kedatangan|Tell me about your arrival.
+1|vehicle||kendaraan|Tell me about your vehicle.
+1|weather||cuaca|We talked about the weather.
+1|thunder||guntur|We talked about the thunder.
+1|lightning||kilat|We talked about the lightning.
+1|storm||badai|We talked about the storm.
+1|flood||banjir|We talked about the flood.
+1|earthquake||gempa|We talked about the earthquake.
+1|drought||kekeringan|We talked about the drought.
+1|island||pulau|We talked about the island.
+1|valley||lembah|We talked about the valley.
+1|forest||hutan|We talked about the forest.
+1|honest||jujur|She is very honest.
+1|patient||sabar|She is very patient.
+1|brave||berani|She is very brave.
+1|generous||dermawan|She is very generous.
+1|polite||sopan|She is very polite.
+1|careless||ceroboh|She is very careless.
+1|lazy||malas|She is very lazy.
+1|curious||penasaran|She is very curious.
+1|nervous||gugup|She is very nervous.
+1|confident||percaya diri|She is very confident.
+1|health||kesehatan|Health comes first.
+1|medicine||obat|Take your medicine.
+1|illness||penyakit|She recovered from an illness.
+1|pain||rasa sakit|I feel pain.
+1|hospital||rumah sakit|We went to the hospital.
+1|dentist||dokter gigi|I visited the dentist.
+1|fever||demam|He has a fever.
+1|cough||batuk|I have a cough.
+1|wound||luka|Clean the wound.
+1|blood||darah|Blood carries oxygen.
+1|improve||meningkatkan|We can improve it.
+1|explain||menjelaskan|Please explain this.
+1|describe||menggambarkan|Describe your house.
+1|compare||membandingkan|Compare the two pictures.
+1|decide||memutuskan|You decide.
+1|suggest||menyarankan|I suggest a walk.
+1|refuse||menolak|She may refuse.
+1|agree||menyetujui|I agree with you.
+1|realize||menyadari|I realize my mistake.
+1|imagine||membayangkan|Imagine a beach.
+1|salary||gaji|They discussed the salary.
+1|price||harga|They discussed the price.
+1|customer||pelanggan|They discussed the customer.
+1|discount||diskon|They discussed the discount.
+1|profit||keuntungan|They discussed the profit.
+1|loss||kerugian|They discussed the loss.
+1|wallet||dompet|They discussed the wallet.
+1|savings||tabungan|They discussed the savings.
+1|debt||utang|They discussed the debt.
+1|receipt||struk|They discussed the receipt.
+1|often||sering|I often go there.
+1|rarely||jarang|I rarely eat meat.
+1|always||selalu|I always wake up early.
+1|never||tidak pernah|I never lie.
+1|sometimes||kadang-kadang|I sometimes walk home.
+1|usually||biasanya|I usually cook.
+1|suddenly||tiba-tiba|It suddenly stopped.
+1|recently||baru-baru ini|We recently moved.
+1|already||sudah|I already know.
+1|almost||hampir|We almost won.
+1|crowded||ramai|It was too crowded.
+1|narrow||sempit|It was too narrow.
+1|wide||lebar|It was too wide.
+1|shallow||dangkal|It was too shallow.
+1|deep||dalam|It was too deep.
+1|heavy||berat|It was too heavy.
+1|light||ringan|It was too light.
+1|smooth||halus|It was too smooth.
+1|rough||kasar|It was too rough.
+1|empty||kosong|It was too empty.
+1|purpose||tujuan|Write about your purpose.
+1|habit||kebiasaan|Write about your habit.
+1|opportunity||kesempatan|Write about your opportunity.
+1|mistake||kesalahan|Write about your mistake.
+1|advice||nasihat|Write about your advice.
+1|reason||alasan|Write about your reason.
+1|choice||pilihan|Write about your choice.
+1|experience||pengalaman|Write about your experience.
+1|memory||ingatan|Write about your memory.
+1|success||keberhasilan|Write about your success.
+2|ambiguous||bermakna ganda|The explanation seemed ambiguous.
+2|coherent||runtut|The explanation seemed coherent.
+2|concise||ringkas|The explanation seemed concise.
+2|explicit||tersurat|The explanation seemed explicit.
+2|implicit||tersirat|The explanation seemed implicit.
+2|plausible||masuk akal|The explanation seemed plausible.
+2|obsolete||usang|The explanation seemed obsolete.
+2|relevant||berkaitan|The explanation seemed relevant.
+2|precise||tepat|The explanation seemed precise.
+2|vague||samar|The explanation seemed vague.
+2|anticipate||mengantisipasi|Did they anticipate it?
+2|undermine||melemahkan|Did they undermine it?
+2|mitigate||meringankan|Did they mitigate it?
+2|enhance||meningkatkan|Did they enhance it?
+2|abolish||menghapuskan|Did they abolish it?
+2|obtain||memperoleh|Did they obtain it?
+2|justify||membenarkan|Did they justify it?
+2|assess||menilai|Did they assess it?
+2|demonstrate||memperagakan|Did they demonstrate it?
+2|emphasize||menekankan|Did they emphasize it?
+2|constraint||kendala|They discussed the constraint.
+2|incentive||insentif|They discussed the incentive.
+2|outcome||hasil|They discussed the outcome.
+2|evidence||bukti|They discussed the evidence.
+2|insight||wawasan|They discussed the insight.
+2|assumption||anggapan|They discussed the assumption.
+2|bias||keberpihakan|They discussed the bias.
+2|dilemma||dilema|They discussed the dilemma.
+2|consensus||kesepakatan|They discussed the consensus.
+2|discrepancy||ketidaksesuaian|They discussed the discrepancy.
+2|reluctant||enggan|He can be quite reluctant.
+2|resilient||tangguh|He can be quite resilient.
+2|meticulous||teliti|He can be quite meticulous.
+2|diligent||tekun|He can be quite diligent.
+2|humble||rendah hati|He can be quite humble.
+2|arrogant||sombong|He can be quite arrogant.
+2|sincere||tulus|He can be quite sincere.
+2|cautious||berhati-hati|He can be quite cautious.
+2|stubborn||keras kepala|He can be quite stubborn.
+2|compassionate||penuh belas kasih|He can be quite compassionate.
+2|abundant||melimpah|It seems abundant.
+2|scarce||langka|It seems scarce.
+2|fragile||rapuh|It seems fragile.
+2|durable||tahan lama|It seems durable.
+2|viable||layak|It seems viable.
+2|transient||sementara|It seems transient.
+2|permanent||tetap|It seems permanent.
+2|inevitable||tak terelakkan|It seems inevitable.
+2|subtle||halus|It seems subtle.
+2|drastic||drastis|It seems drastic.
+2|nevertheless||meskipun demikian|It rained. Nevertheless, we went.
+2|furthermore||selain itu|Furthermore, it is free.
+2|consequently||akibatnya|Consequently, we lost.
+2|otherwise||jika tidak|Hurry, otherwise we will be late.
+2|meanwhile||sementara itu|Meanwhile, I waited.
+2|whereas||sedangkan|I read, whereas she writes.
+2|unless||kecuali jika|Stay unless I call.
+2|despite||meskipun|Despite the rain, we ran.
+2|hence||oleh karena itu|Hence the delay.
+2|albeit||walaupun|It worked, albeit slowly.
+2|revenue||pendapatan|The report mentioned revenue.
+2|expenditure||pengeluaran|The report mentioned expenditure.
+2|liability||kewajiban|The report mentioned liability.
+2|equity||ekuitas|The report mentioned equity.
+2|inflation||inflasi|The report mentioned inflation.
+2|subsidy||subsidi|The report mentioned subsidy.
+2|merger||penggabungan perusahaan|The report mentioned merger.
+2|dividend||dividen|The report mentioned dividend.
+2|bankruptcy||kebangkrutan|The report mentioned bankruptcy.
+2|asset||aset|The report mentioned asset.
+2|scrutinize||meneliti dengan cermat|Scrutinize the details.
+2|acknowledge||mengakui|I acknowledge my mistake.
+2|contradict||menyangkal|They contradict each other.
+2|disclose||mengungkapkan|Do not disclose the results.
+2|retain||mempertahankan|Retain your receipt.
+2|acquire||mendapatkan|We acquire skills.
+2|trigger||memicu|Smoke can trigger the alarm.
+2|pursue||mengejar|Pursue your dream.
+2|exceed||melampaui|Do not exceed the limit.
+2|allocate||mengalokasikan|Allocate more time.
+2|legislation||perundang-undangan|They debated the issue of legislation.
+2|sovereignty||kedaulatan|They debated the issue of sovereignty.
+2|justice||keadilan|They debated the issue of justice.
+2|liberty||kebebasan|They debated the issue of liberty.
+2|authority||wewenang|They debated the issue of authority.
+2|treaty||perjanjian antarnegara|They debated the issue of treaty.
+2|election||pemilihan umum|They debated the issue of election.
+2|policy||kebijakan|They debated the issue of policy.
+2|verdict||putusan pengadilan|They debated the issue of verdict.
+2|witness||saksi|They debated the issue of witness.
+2|biodiversity||keanekaragaman hayati|We are learning about biodiversity.
+2|habitat||habitat|We are learning about habitat.
+2|extinction||kepunahan|We are learning about extinction.
+2|pollution||pencemaran|We are learning about pollution.
+2|conservation||pelestarian|We are learning about conservation.
+2|erosion||erosi|We are learning about erosion.
+2|climate||iklim|We are learning about climate.
+2|emission||emisi|We are learning about emission.
+2|deforestation||penggundulan hutan|We are learning about deforestation.
+2|sustainability||keberlanjutan|We are learning about sustainability.
+3|猫|ねこ|kucing|猫が寝ている。
+3|犬|いぬ|anjing|犬と散歩する。
+3|鳥|とり|burung|鳥が飛んでいる。
+3|魚|さかな|ikan|魚を食べる。
+3|山|やま|gunung|山に登る。
+3|川|かわ|sungai|川で泳ぐ。
+3|海|うみ|laut|海が青い。
+3|空|そら|langit|空を見て。
+3|雨|あめ|hujan|雨が降っている。
+3|雪|ゆき|salju|雪が白い。
+3|水|みず|air|水を飲む。
+3|火|ひ|api|火を消す。
+3|木|き|pohon|木の下で休む。
+3|花|はな|bunga|花が咲く。
+3|人|ひと|orang|人が多い。
+3|子供|こども|anak|子供が遊ぶ。
+3|友達|ともだち|teman|友達と会う。
+3|父|ちち|ayah|父は元気だ。
+3|母|はは|ibu|母と話す。
+3|先生|せんせい|guru|先生に聞く。
+3|学生|がくせい|pelajar|これは学生です。
+3|学校|がっこう|sekolah|これは学校です。
+3|本|ほん|buku|これは本です。
+3|紙|かみ|kertas|これは紙です。
+3|鉛筆|えんぴつ|pensil|これは鉛筆です。
+3|机|つくえ|meja|これは机です。
+3|椅子|いす|kursi|これは椅子です。
+3|窓|まど|jendela|これは窓です。
+3|家|いえ|rumah|これは家です。
+3|部屋|へや|kamar|これは部屋です。
+3|車|くるま|mobil|車の写真を見た。
+3|電車|でんしゃ|kereta listrik|電車の写真を見た。
+3|駅|えき|stasiun|駅の写真を見た。
+3|道|みち|jalan|道の写真を見た。
+3|店|みせ|toko|店の写真を見た。
+3|会社|かいしゃ|perusahaan|会社の写真を見た。
+3|銀行|ぎんこう|bank|銀行の写真を見た。
+3|病院|びょういん|rumah sakit|病院の写真を見た。
+3|公園|こうえん|taman|公園の写真を見た。
+3|国|くに|negara|国の写真を見た。
+3|今日|きょう|hari ini|今日は休みです。
+3|明日|あした|besok|明日、会いましょう。
+3|昨日|きのう|kemarin|昨日、本を買った。
+3|朝|あさ|pagi|朝、走ります。
+3|昼|ひる|siang|昼に食べます。
+3|夜|よる|malam|夜は静かです。
+3|今|いま|sekarang|今、行きます。
+3|毎日|まいにち|setiap hari|毎日、歩く。
+3|来年|らいねん|tahun depan|来年、日本へ行く。
+3|今年|ことし|tahun ini|今年は暑い。
+3|目|め|mata|目の絵を描いた。
+3|耳|みみ|telinga|耳の絵を描いた。
+3|口|くち|mulut|口の絵を描いた。
+3|手|て|tangan|手の絵を描いた。
+3|足|あし|kaki|足の絵を描いた。
+3|頭|あたま|kepala|頭の絵を描いた。
+3|体|からだ|tubuh|体の絵を描いた。
+3|鼻|はな|hidung|鼻の絵を描いた。
+3|歯|は|gigi|歯の絵を描いた。
+3|顔|かお|wajah|顔の絵を描いた。
+3|右|みぎ|kanan|右に曲がる。
+3|左|ひだり|kiri|左を見て。
+3|上|うえ|atas|机の上にある。
+3|下|した|bawah|木の下にいる。
+3|中|なか|dalam|箱の中にある。
+3|外|そと|luar|外で遊ぶ。
+3|前|まえ|depan|駅の前で待つ。
+3|後ろ|うしろ|belakang|後ろを見て。
+3|東|ひがし|timur|東から日が昇る。
+3|西|にし|barat|西に進む。
+3|食べる|たべる|makan|パンを食べる。
+3|飲む|のむ|minum|水を飲む。
+3|見る|みる|melihat|映画を見る。
+3|聞く|きく|mendengar|音楽を聞く。
+3|読む|よむ|membaca|本を読む。
+3|書く|かく|menulis|手紙を書く。
+3|行く|いく|pergi|学校に行く。
+3|来る|くる|datang|友達が来る。
+3|寝る|ねる|tidur|早く寝る。
+3|起きる|おきる|bangun|朝六時に起きる。
+3|大きい|おおきい|besar|大きい犬だ。
+3|小さい|ちいさい|kecil|小さい猫だ。
+3|新しい|あたらしい|baru|新しい家です。
+3|古い|ふるい|lama|古い本です。
+3|高い|たかい|tinggi|山が高い。
+3|安い|やすい|murah|この店は安い。
+3|白い|しろい|putih|白い雲だ。
+3|赤い|あかい|merah|赤い花だ。
+3|青い|あおい|biru|青い空です。
+3|黒い|くろい|hitam|黒い靴です。
+3|肉|にく|daging|肉を買った。
+3|卵|たまご|telur|卵を買った。
+3|野菜|やさい|sayuran|野菜を買った。
+3|果物|くだもの|buah|果物を買った。
+3|牛乳|ぎゅうにゅう|susu sapi|牛乳を買った。
+3|砂糖|さとう|gula|砂糖を買った。
+3|塩|しお|garam|塩を買った。
+3|靴|くつ|sepatu|靴を買った。
+3|傘|かさ|payung|傘を買った。
+3|時計|とけい|jam|時計を買った。
+4|運転|うんてん|mengemudi|運転について話した。
+4|運動|うんどう|olahraga|運動について話した。
+4|研究|けんきゅう|penelitian|研究について話した。
+4|仕事|しごと|pekerjaan|仕事について話した。
+4|会議|かいぎ|rapat|会議について話した。
+4|予約|よやく|pemesanan|予約について話した。
+4|準備|じゅんび|persiapan|準備について話した。
+4|旅行|りょこう|perjalanan|旅行について話した。
+4|経験|けいけん|pengalaman|経験について話した。
+4|説明|せつめい|penjelasan|説明について話した。
+4|空港|くうこう|bandara|空港の写真を撮った。
+4|港|みなと|pelabuhan|港の写真を撮った。
+4|船|ふね|kapal|船の写真を撮った。
+4|地下鉄|ちかてつ|kereta bawah tanah|地下鉄の写真を撮った。
+4|交通|こうつう|lalu lintas|交通の写真を撮った。
+4|信号|しんごう|lampu lalu lintas|信号の写真を撮った。
+4|住所|じゅうしょ|alamat|住所の写真を撮った。
+4|地図|ちず|peta|地図の写真を撮った。
+4|場所|ばしょ|tempat|場所の写真を撮った。
+4|景色|けしき|pemandangan|景色の写真を撮った。
+4|季節|きせつ|musim|日本の季節について調べた。
+4|春|はる|musim semi|日本の春について調べた。
+4|夏|なつ|musim panas|日本の夏について調べた。
+4|秋|あき|musim gugur|日本の秋について調べた。
+4|冬|ふゆ|musim dingin|日本の冬について調べた。
+4|風|かぜ|angin|日本の風について調べた。
+4|雲|くも|awan|日本の雲について調べた。
+4|台風|たいふう|topan|日本の台風について調べた。
+4|地震|じしん|gempa|日本の地震について調べた。
+4|島|しま|pulau|日本の島について調べた。
+4|工場|こうじょう|pabrik|工場に行った。
+4|美術館|びじゅつかん|museum seni|美術館に行った。
+4|図書館|としょかん|perpustakaan|図書館に行った。
+4|教会|きょうかい|gereja|教会に行った。
+4|神社|じんじゃ|kuil Shinto|神社に行った。
+4|寺|てら|kuil Buddha|寺に行った。
+4|旅館|りょかん|penginapan Jepang|旅館に行った。
+4|屋上|おくじょう|atap gedung|屋上に行った。
+4|玄関|げんかん|area pintu masuk|玄関に行った。
+4|台所|だいどころ|dapur|台所に行った。
+4|親|おや|orang tua|親に会った。
+4|夫|おっと|suami|夫に会った。
+4|妻|つま|istri|妻に会った。
+4|娘|むすめ|anak perempuan|娘に会った。
+4|息子|むすこ|anak laki-laki|息子に会った。
+4|祖父|そふ|kakek|祖父に会った。
+4|祖母|そぼ|nenek|祖母に会った。
+4|孫|まご|cucu|孫に会った。
+4|兄弟|きょうだい|saudara|兄弟に会った。
+4|店員|てんいん|pegawai toko|店員に会った。
+4|集める|あつめる|mengumpulkan|集めることができる。
+4|選ぶ|えらぶ|memilih|選ぶことができる。
+4|送る|おくる|mengirim|送ることができる。
+4|急ぐ|いそぐ|bergegas|急ぐことができる。
+4|遅れる|おくれる|terlambat|遅れることができる。
+4|探す|さがす|mencari|探すことができる。
+4|払う|はらう|membayar|払うことができる。
+4|手伝う|てつだう|membantu|手伝うことができる。
+4|通う|かよう|pergi rutin|通うことができる。
+4|泊まる|とまる|menginap|泊まることができる。
+4|決める|きめる|memutuskan|決めるつもりです。
+4|変える|かえる|mengubah|変えるつもりです。
+4|続ける|つづける|melanjutkan|続けるつもりです。
+4|育てる|そだてる|membesarkan|育てるつもりです。
+4|捨てる|すてる|membuang|捨てるつもりです。
+4|逃げる|にげる|melarikan diri|逃げるつもりです。
+4|褒める|ほめる|memuji|褒めるつもりです。
+4|負ける|まける|kalah|負けるつもりです。
+4|勝つ|かつ|menang|勝つつもりです。
+4|笑う|わらう|tertawa|笑うつもりです。
+4|眠い|ねむい|mengantuk|とても眠いです。
+4|悲しい|かなしい|sedih|とても悲しいです。
+4|寂しい|さびしい|kesepian|とても寂しいです。
+4|怖い|こわい|menakutkan|とても怖いです。
+4|恥ずかしい|はずかしい|malu|とても恥ずかしいです。
+4|うれしい|うれしい|gembira|とてもうれしいです。
+4|苦い|にがい|pahit|とても苦いです。
+4|硬い|かたい|keras|とても硬いです。
+4|柔らかい|やわらかい|lembut|とても柔らかいです。
+4|浅い|あさい|dangkal|とても浅いです。
+4|安全|あんぜん|aman|安全だと思う。
+4|危険|きけん|berbahaya|危険だと思う。
+4|簡単|かんたん|mudah|簡単だと思う。
+4|複雑|ふくざつ|rumit|複雑だと思う。
+4|必要|ひつよう|perlu|必要だと思う。
+4|特別|とくべつ|istimewa|特別だと思う。
+4|自由|じゆう|bebas|自由だと思う。
+4|丁寧|ていねい|sopan|丁寧だと思う。
+4|親切|しんせつ|baik hati|親切だと思う。
+4|残念|ざんねん|disayangkan|残念だと思う。
+4|教育|きょういく|pendidikan|教育が大切だ。
+4|文化|ぶんか|budaya|日本の文化を学ぶ。
+4|社会|しゃかい|masyarakat|社会が変わる。
+4|政治|せいじ|politik|政治に興味がある。
+4|経済|けいざい|ekonomi|経済を学ぶ。
+4|歴史|れきし|sejarah|歴史が好きだ。
+4|科学|かがく|sains|科学の本を読む。
+4|文学|ぶんがく|sastra|文学を研究する。
+4|法律|ほうりつ|hukum|法律を守る。
+4|戦争|せんそう|perang|戦争が終わる。
+5|影響|えいきょう|pengaruh|影響を調べた。
+5|原因|げんいん|penyebab|原因を調べた。
+5|結果|けっか|hasil|結果を調べた。
+5|効果|こうか|efek|効果を調べた。
+5|条件|じょうけん|syarat|条件を調べた。
+5|目的|もくてき|tujuan|目的を調べた。
+5|方法|ほうほう|cara|方法を調べた。
+5|理由|りゆう|alasan|理由を調べた。
+5|関係|かんけい|hubungan|関係を調べた。
+5|状態|じょうたい|keadaan|状態を調べた。
+5|意見|いけん|pendapat|意見について話し合った。
+5|賛成|さんせい|persetujuan|賛成について話し合った。
+5|反対|はんたい|penolakan|反対について話し合った。
+5|相談|そうだん|konsultasi|相談について話し合った。
+5|連絡|れんらく|kontak|連絡について話し合った。
+5|報告|ほうこく|laporan|報告について話し合った。
+5|発表|はっぴょう|pengumuman|発表について話し合った。
+5|会話|かいわ|percakapan|会話について話し合った。
+5|議論|ぎろん|diskusi|議論について話し合った。
+5|表現|ひょうげん|ekspresi|表現について話し合った。
+5|努力|どりょく|usaha|努力が大切だ。
+5|成功|せいこう|keberhasilan|成功が大切だ。
+5|失敗|しっぱい|kegagalan|失敗が大切だ。
+5|成長|せいちょう|pertumbuhan|成長が大切だ。
+5|進歩|しんぽ|kemajuan|進歩が大切だ。
+5|挑戦|ちょうせん|tantangan|挑戦が大切だ。
+5|目標|もくひょう|target|目標が大切だ。
+5|自信|じしん|percaya diri|自信が大切だ。
+5|能力|のうりょく|kemampuan|能力が大切だ。
+5|才能|さいのう|bakat|才能が大切だ。
+5|感情|かんじょう|emosi|感情を感じた。
+5|気分|きぶん|suasana hati|気分を感じた。
+5|幸福|こうふく|kebahagiaan|幸福を感じた。
+5|不安|ふあん|kecemasan|不安を感じた。
+5|満足|まんぞく|kepuasan|満足を感じた。
+5|感謝|かんしゃ|rasa syukur|感謝を感じた。
+5|期待|きたい|harapan|期待を感じた。
+5|緊張|きんちょう|ketegangan|緊張を感じた。
+5|興味|きょうみ|minat|興味を感じた。
+5|印象|いんしょう|kesan|印象を感じた。
+5|自然|しぜん|alam|自然についての本を読んだ。
+5|環境|かんきょう|lingkungan|環境についての本を読んだ。
+5|資源|しげん|sumber daya|資源についての本を読んだ。
+5|地球|ちきゅう|bumi|地球についての本を読んだ。
+5|宇宙|うちゅう|alam semesta|宇宙についての本を読んだ。
+5|太陽|たいよう|matahari|太陽についての本を読んだ。
+5|気温|きおん|suhu udara|気温についての本を読んだ。
+5|植物|しょくぶつ|tumbuhan|植物についての本を読んだ。
+5|森林|しんりん|hutan|森林についての本を読んだ。
+5|災害|さいがい|bencana|災害についての本を読んだ。
+5|商品|しょうひん|barang dagangan|商品を調べた。
+5|価格|かかく|harga|価格を調べた。
+5|費用|ひよう|biaya|費用を調べた。
+5|給料|きゅうりょう|gaji|給料を調べた。
+5|収入|しゅうにゅう|pendapatan|収入を調べた。
+5|貯金|ちょきん|tabungan|貯金を調べた。
+5|税金|ぜいきん|pajak|税金を調べた。
+5|予算|よさん|anggaran|予算を調べた。
+5|現金|げんきん|uang tunai|現金を調べた。
+5|広告|こうこく|iklan|広告を調べた。
+5|健康|けんこう|kesehatan|健康について学んだ。
+5|症状|しょうじょう|gejala|症状について学んだ。
+5|治療|ちりょう|pengobatan|治療について学んだ。
+5|手術|しゅじゅつ|operasi medis|手術について学んだ。
+5|入院|にゅういん|rawat inap|入院について学んだ。
+5|退院|たいいん|keluar dari rumah sakit|退院について学んだ。
+5|患者|かんじゃ|pasien|患者について学んだ。
+5|医師|いし|dokter|医師について学んだ。
+5|血液|けつえき|darah|血液について学んだ。
+5|呼吸|こきゅう|pernapasan|呼吸について学んだ。
+5|認める|みとめる|mengakui|認めることが重要だ。
+5|断る|ことわる|menolak|断ることが重要だ。
+5|守る|まもる|melindungi|守ることが重要だ。
+5|比べる|くらべる|membandingkan|比べることが重要だ。
+5|伝える|つたえる|menyampaikan|伝えることが重要だ。
+5|求める|もとめる|meminta|求めることが重要だ。
+5|信じる|しんじる|percaya|信じることが重要だ。
+5|疑う|うたがう|meragukan|疑うことが重要だ。
+5|支える|ささえる|menopang|支えることが重要だ。
+5|含む|ふくむ|mencakup|含むことが重要だ。
+5|増える|ふえる|bertambah|増えることもある。
+5|減る|へる|berkurang|減ることもある。
+5|似る|にる|menyerupai|似ることもある。
+5|届く|とどく|sampai|届くこともある。
+5|失う|うしなう|kehilangan|失うこともある。
+5|向かう|むかう|menuju|向かうこともある。
+5|通じる|つうじる|tersambung|通じることもある。
+5|過ごす|すごす|menghabiskan waktu|過ごすこともある。
+5|起こる|おこる|terjadi|起こることもある。
+5|望む|のぞむ|mengharapkan|望むこともある。
+5|正確|せいかく|akurat|正確な数字だ。
+5|豊か|ゆたか|makmur|豊かな自然だ。
+5|重要|じゅうよう|penting|重要な問題だ。
+5|当然|とうぜん|wajar|当然の結果だ。
+5|真剣|しんけん|serius|真剣に考える。
+5|有利|ゆうり|menguntungkan|有利な条件だ。
+5|不満|ふまん|ketidakpuasan|不満がある。
+5|急激|きゅうげき|drastis|急激に増えた。
+5|積極的|せっきょくてき|proaktif|積極的に参加する。
+5|消極的|しょうきょくてき|pasif|消極的な態度だ。
+6|制度|せいど|sistem|制度について説明した。
+6|規則|きそく|peraturan|規則について説明した。
+6|権利|けんり|hak|権利について説明した。
+6|義務|ぎむ|kewajiban|義務について説明した。
+6|責任|せきにん|tanggung jawab|責任について説明した。
+6|契約|けいやく|kontrak|契約について説明した。
+6|許可|きょか|izin|許可について説明した。
+6|手続き|てつづき|prosedur|手続きについて説明した。
+6|違反|いはん|pelanggaran|違反について説明した。
+6|罰|ばつ|hukuman|罰について説明した。
+6|企業|きぎょう|perusahaan|企業に関する記事を読んだ。
+6|産業|さんぎょう|industri|産業に関する記事を読んだ。
+6|貿易|ぼうえき|perdagangan internasional|貿易に関する記事を読んだ。
+6|輸出|ゆしゅつ|ekspor|輸出に関する記事を読んだ。
+6|輸入|ゆにゅう|impor|輸入に関する記事を読んだ。
+6|需要|じゅよう|permintaan pasar|需要に関する記事を読んだ。
+6|供給|きょうきゅう|pasokan|供給に関する記事を読んだ。
+6|利益|りえき|laba|利益に関する記事を読んだ。
+6|損害|そんがい|kerugian|損害に関する記事を読んだ。
+6|投資|とうし|investasi|投資に関する記事を読んだ。
+6|調査|ちょうさ|survei|調査を確認した。
+6|分析|ぶんせき|analisis|分析を確認した。
+6|評価|ひょうか|evaluasi|評価を確認した。
+6|統計|とうけい|statistik|統計を確認した。
+6|資料|しりょう|bahan referensi|資料を確認した。
+6|記録|きろく|catatan|記録を確認した。
+6|証拠|しょうこ|bukti|証拠を確認した。
+6|結論|けつろん|kesimpulan|結論を確認した。
+6|対象|たいしょう|objek|対象を確認した。
+6|範囲|はんい|lingkup|範囲を確認した。
+6|方針|ほうしん|kebijakan|方針について考える。
+6|提案|ていあん|usulan|提案について考える。
+6|改善|かいぜん|perbaikan|改善について考える。
+6|解決|かいけつ|penyelesaian|解決について考える。
+6|実施|じっし|pelaksanaan|実施について考える。
+6|確認|かくにん|konfirmasi|確認について考える。
+6|判断|はんだん|pertimbangan|判断について考える。
+6|選択|せんたく|pilihan|選択について考える。
+6|変更|へんこう|perubahan|変更について考える。
+6|延期|えんき|penundaan|延期について考える。
+6|建築|けんちく|arsitektur|建築に関わる仕事をしている。
+6|構造|こうぞう|struktur|構造に関わる仕事をしている。
+6|設計|せっけい|desain|設計に関わる仕事をしている。
+6|設備|せつび|fasilitas|設備に関わる仕事をしている。
+6|工事|こうじ|pekerjaan konstruksi|工事に関わる仕事をしている。
+6|製造|せいぞう|manufaktur|製造に関わる仕事をしている。
+6|作業|さぎょう|pekerjaan operasional|作業に関わる仕事をしている。
+6|機能|きのう|fungsi|機能に関わる仕事をしている。
+6|性能|せいのう|kinerja|性能に関わる仕事をしている。
+6|材料|ざいりょう|bahan|材料に関わる仕事をしている。
+6|傾向|けいこう|kecenderungan|傾向を調べる。
+6|特徴|とくちょう|ciri khas|特徴を調べる。
+6|例外|れいがい|pengecualian|例外を調べる。
+6|基準|きじゅん|standar|基準を調べる。
+6|限界|げんかい|batas|限界を調べる。
+6|段階|だんかい|tahap|段階を調べる。
+6|程度|ていど|derajat|程度を調べる。
+6|割合|わりあい|proporsi|割合を調べる。
+6|価値|かち|nilai|価値を調べる。
+6|水準|すいじゅん|taraf|水準を調べる。
+6|拡大|かくだい|perluasan|拡大が課題だ。
+6|縮小|しゅくしょう|penyusutan|縮小が課題だ。
+6|発展|はってん|perkembangan|発展が課題だ。
+6|普及|ふきゅう|penyebarluasan|普及が課題だ。
+6|維持|いじ|pemeliharaan|維持が課題だ。
+6|回復|かいふく|pemulihan|回復が課題だ。
+6|防止|ぼうし|pencegahan|防止が課題だ。
+6|解放|かいほう|pembebasan|解放が課題だ。
+6|吸収|きゅうしゅう|penyerapan|吸収が課題だ。
+6|消費|しょうひ|konsumsi|消費が課題だ。
+6|扱う|あつかう|menangani|扱うことが必要だ。
+6|補う|おぎなう|melengkapi|補うことが必要だ。
+6|認める|みとめる|mengakui|認めることが必要だ。
+6|断る|ことわる|menolak|断ることが必要だ。
+6|述べる|のべる|menyatakan|述べることが必要だ。
+6|優れる|すぐれる|unggul|優れることが必要だ。
+6|備える|そなえる|bersiap|備えることが必要だ。
+6|応じる|おうじる|menanggapi|応じることが必要だ。
+6|及ぼす|およぼす|memberi pengaruh|及ぼすことが必要だ。
+6|省く|はぶく|menghilangkan|省くことが必要だ。
+6|適切|てきせつ|tepat|適切な方法だ。
+6|明確|めいかく|jelas|明確な理由がある。
+6|曖昧|あいまい|samar|曖昧な答えだ。
+6|慎重|しんちょう|berhati-hati|慎重に進む。
+6|冷静|れいせい|tenang|冷静に考える。
+6|柔軟|じゅうなん|fleksibel|柔軟な対応だ。
+6|厳重|げんじゅう|ketat|厳重に注意する。
+6|公平|こうへい|adil|公平な判断だ。
+6|貴重|きちょう|berharga|貴重な経験だ。
+6|深刻|しんこく|gawat|深刻な問題だ。
+6|常に|つねに|senantiasa|常に努力する。
+6|徐々に|じょじょに|bertahap|徐々に増える。
+6|確かに|たしかに|memang|確かにそうだ。
+6|必ずしも|かならずしも|belum tentu|必ずしも正しくない。
+6|比較的|ひかくてき|relatif|比較的安い。
+6|一応|いちおう|untuk sementara|一応確認した。
+6|余計|よけい|berlebihan|余計な心配だ。
+6|直接|ちょくせつ|langsung|直接会う。
+6|間接|かんせつ|tidak langsung|間接的な影響だ。
+6|偶然|ぐうぜん|kebetulan|偶然出会った。
+7|概念|がいねん|konsep|概念について議論した。
+7|定義|ていぎ|definisi|定義について議論した。
+7|論理|ろんり|logika|論理について議論した。
+7|仮説|かせつ|hipotesis|仮説について議論した。
+7|前提|ぜんてい|premis|前提について議論した。
+7|根拠|こんきょ|dasar argumen|根拠について議論した。
+7|矛盾|むじゅん|kontradiksi|矛盾について議論した。
+7|推測|すいそく|dugaan|推測について議論した。
+7|解釈|かいしゃく|penafsiran|解釈について議論した。
+7|本質|ほんしつ|hakikat|本質について議論した。
+7|妥協|だきょう|kompromi|妥協が必要だ。
+7|交渉|こうしょう|negosiasi|交渉が必要だ。
+7|譲歩|じょうほ|konsesi|譲歩が必要だ。
+7|合意|ごうい|kesepakatan|合意が必要だ。
+7|対立|たいりつ|pertentangan|対立が必要だ。
+7|和解|わかい|rekonsiliasi|和解が必要だ。
+7|仲裁|ちゅうさい|arbitrase|仲裁が必要だ。
+7|抗議|こうぎ|protes|抗議が必要だ。
+7|非難|ひなん|kecaman|非難が必要だ。
+7|弁解|べんかい|pembelaan diri|弁解が必要だ。
+7|主権|しゅけん|kedaulatan|主権の歴史を研究する。
+7|憲法|けんぽう|konstitusi|憲法の歴史を研究する。
+7|条約|じょうやく|perjanjian antarnegara|条約の歴史を研究する。
+7|立法|りっぽう|legislasi|立法の歴史を研究する。
+7|司法|しほう|peradilan|司法の歴史を研究する。
+7|行政|ぎょうせい|administrasi pemerintah|行政の歴史を研究する。
+7|政権|せいけん|rezim|政権の歴史を研究する。
+7|支配|しはい|dominasi|支配の歴史を研究する。
+7|権威|けんい|otoritas|権威の歴史を研究する。
+7|秩序|ちつじょ|ketertiban|秩序の歴史を研究する。
+7|繁栄|はんえい|kemakmuran|繁栄について学んだ。
+7|衰退|すいたい|kemunduran|衰退について学んだ。
+7|崩壊|ほうかい|keruntuhan|崩壊について学んだ。
+7|復興|ふっこう|rekonstruksi|復興について学んだ。
+7|革新|かくしん|inovasi|革新について学んだ。
+7|変革|へんかく|transformasi|変革について学んだ。
+7|停滞|ていたい|stagnasi|停滞について学んだ。
+7|蓄積|ちくせき|akumulasi|蓄積について学んだ。
+7|循環|じゅんかん|sirkulasi|循環について学んだ。
+7|持続|じぞく|keberlanjutan|持続について学んだ。
+7|執着|しゅうちゃく|keterikatan kuat|執着を感じた。
+7|葛藤|かっとう|konflik batin|葛藤を感じた。
+7|偏見|へんけん|prasangka|偏見を感じた。
+7|敵意|てきい|permusuhan|敵意を感じた。
+7|誠意|せいい|ketulusan|誠意を感じた。
+7|熱意|ねつい|antusiasme|熱意を感じた。
+7|忍耐|にんたい|kesabaran|忍耐を感じた。
+7|覚悟|かくご|kesiapan mental|覚悟を感じた。
+7|後悔|こうかい|penyesalan|後悔を感じた。
+7|憧れ|あこがれ|dambaan|憧れを感じた。
+7|遂行|すいこう|pelaksanaan tugas|遂行に関する記事を読んだ。
+7|委託|いたく|penyerahan mandat|委託に関する記事を読んだ。
+7|派遣|はけん|pengiriman personel|派遣に関する記事を読んだ。
+7|配慮|はいりょ|tenggang rasa|配慮に関する記事を読んだ。
+7|承認|しょうにん|pengesahan|承認に関する記事を読んだ。
+7|拒絶|きょぜつ|penolakan|拒絶に関する記事を読んだ。
+7|廃止|はいし|penghapusan|廃止に関する記事を読んだ。
+7|排除|はいじょ|penyingkiran|排除に関する記事を読んだ。
+7|促進|そくしん|dorongan percepatan|促進に関する記事を読んだ。
+7|抑制|よくせい|pengendalian|抑制に関する記事を読んだ。
+7|顕著|けんちょ|mencolok|顕著な変化だ。
+7|些細|ささい|sepele|些細なことだ。
+7|巧妙|こうみょう|cerdik|巧妙な手口だ。
+7|緻密|ちみつ|terperinci|緻密な計画だ。
+7|厳密|げんみつ|ketat|厳密に言うと難しい。
+7|漠然|ばくぜん|samar|漠然とした不安だ。
+7|露骨|ろこつ|terang-terangan|露骨な表現だ。
+7|迅速|じんそく|cepat|迅速に対応する。
+7|柔和|にゅうわ|lemah lembut|柔和な表情だ。
+7|頑固|がんこ|keras kepala|頑固な人だ。
+7|怠る|おこたる|melalaikan|怠ることもある。
+7|伴う|ともなう|menyertai|伴うこともある。
+7|覆す|くつがえす|menjungkirbalikkan|覆すこともある。
+7|促す|うながす|mendorong|促すこともある。
+7|損なう|そこなう|merusak|損なうこともある。
+7|培う|つちかう|memupuk|培うこともある。
+7|誓う|ちかう|bersumpah|誓うこともある。
+7|担う|になう|memikul|担うこともある。
+7|試みる|こころみる|mencoba|試みることもある。
+7|赴く|おもむく|menuju|赴くこともある。
+7|見逃す|みのがす|melewatkan|見逃すことができる。
+7|引き継ぐ|ひきつぐ|mengambil alih|引き継ぐことができる。
+7|取り組む|とりくむ|menekuni|取り組むことができる。
+7|振り返る|ふりかえる|menoleh|振り返ることができる。
+7|取り締まる|とりしまる|menertibkan|取り締まることができる。
+7|打ち切る|うちきる|menghentikan|打ち切ることができる。
+7|見積もる|みつもる|menaksir|見積もることができる。
+7|突き止める|つきとめる|menemukan penyebab|突き止めることができる。
+7|乗り越える|のりこえる|mengatasi|乗り越えることができる。
+7|差し控える|さしひかえる|menahan diri|差し控えることができる。
+7|遺産|いさん|warisan|遺産についての本を読んだ。
+7|伝統|でんとう|tradisi|伝統についての本を読んだ。
+7|象徴|しょうちょう|simbol|象徴についての本を読んだ。
+7|由来|ゆらい|asal usul|由来についての本を読んだ。
+7|風習|ふうしゅう|adat istiadat|風習についての本を読んだ。
+7|儀式|ぎしき|upacara|儀式についての本を読んだ。
+7|信仰|しんこう|keyakinan agama|信仰についての本を読んだ。
+7|神話|しんわ|mitos|神話についての本を読んだ。
+7|芸術|げいじゅつ|seni|芸術についての本を読んだ。
+7|美意識|びいしき|kepekaan estetika|美意識についての本を読んだ。

@@ -1,0 +1,423 @@
+import 'dart:math';
+
+typedef Data = Map<String, dynamic>;
+const normal = ['Mudah', 'Sedang', 'Sulit'];
+
+enum Game {
+  math('Math Quiz', 'Angka', 'Pilih hasil yang tepat untuk 10 soal.'),
+  color(
+    'Color Puzzle',
+    'Logika',
+    'Ketuk dua ubin untuk menukarnya. Susun gradasi seperti contoh. Keempat sudut terkunci.',
+  ),
+  maze(
+    'Labirin',
+    'Logika',
+    'Geser atau tekan panah untuk membawa karakter ke bendera.',
+  ),
+  sudoku(
+    'Sudoku',
+    'Angka',
+    'Isi 1–9 tepat sekali di setiap baris, kolom, dan blok 3×3. Cubit untuk memperbesar.',
+  ),
+  guess(
+    'Tebak Kata',
+    'Bahasa',
+    'Lengkapi kata dari petunjuk. Ada tiga kesempatan per soal.',
+  ),
+  vocab(
+    'Vocab',
+    'Bahasa',
+    'Pilih arti dalam bahasa Indonesia. Level JLPT adalah perkiraan latihan.',
+  ),
+  chain(
+    'Sambung Kata',
+    'Bahasa',
+    'Mulai dengan huruf terakhir kata sebelumnya. Buat 10 sambungan berbeda dari kamus lokal. Mode cepat memberi 20 detik per kata.',
+  );
+
+  const Game(this.title, this.category, this.help);
+  final String title, category, help;
+  List<String> get levels => switch (this) {
+    Game.vocab => [
+      'Inggris · Dasar',
+      'Inggris · Menengah',
+      'Inggris · Lanjut',
+      for (int i = 5; i >= 1; i--) 'Jepang · JLPT N$i',
+    ],
+    Game.chain => ['Santai', 'Cepat'],
+    _ => normal,
+  };
+}
+
+class Bank {
+  final List<String> boards;
+  final List<List<String>> words, clues;
+  final Set<String> dictionary;
+  final Map<String, List<String>> byLetter = {};
+  Bank(List<String> files)
+    : boards = lines(files[0]),
+      words = lines(files[1]).map((e) => e.split('|')).toList(),
+      clues = lines(files[2]).map((e) => e.split(':')).toList(),
+      dictionary = lines(files[3]).toSet() {
+    for (final word in dictionary) {
+      (byLetter[word[0]] ??= []).add(word);
+    }
+  }
+  static List<String> lines(String s) => s.trim().split(RegExp(r'\r?\n'));
+  String start(Random r, List used) {
+    final candidates = dictionary
+        .where((w) => !used.contains(w) && canContinue(w, [...used, w]))
+        .toList();
+    return candidates[r.nextInt(candidates.length)];
+  }
+
+  bool canContinue(String word, List used) =>
+      (byLetter[word[word.length - 1]] ?? []).any((s) => !used.contains(s));
+  List<Data> quiz(Game game, int level, Random r) {
+    if (game == Game.guess) {
+      final pool =
+          clues
+              .where(
+                (p) => switch (level) {
+                  0 => p[0].length <= 4,
+                  1 => p[0].length <= 6 && p[0].length >= 5,
+                  _ => p[0].length >= 7,
+                },
+              )
+              .toList()
+            ..shuffle(r);
+      return [
+        for (final p in pool.take(5)) {'q': p[1], 'a': p.first},
+      ];
+    }
+    if (game == Game.vocab) {
+      final pool = words.where((p) => p.first == '$level').toList()..shuffle(r);
+      return [
+        for (final p in pool.take(10))
+          {
+            'q': p[1],
+            'reading': p[2],
+            'a': p[3],
+            'example': p[4],
+            'options': choices(p[3], pool.map((v) => v[3]), r),
+          },
+      ];
+    }
+    final questions = <String, Data>{};
+    while (questions.length < 10) {
+      int a = r.nextInt(level == 0 ? 20 : 12) + 1,
+          b = r.nextInt(12) + 1,
+          c = r.nextInt(15) + 1;
+      final (q, n) = switch (level * 2 + r.nextInt(2)) {
+        0 => ('$a + $b', a + b),
+        1 => ('${a + b} − $b', a),
+        2 => ('$a × $b', a * b),
+        3 => ('${a * b} ÷ $b', a),
+        4 => ('($a + $b) × $c', (a + b) * c),
+        _ => ('$a × $b + $c', a * b + c),
+      };
+      questions[q] = {
+        'q': q,
+        'a': '$n',
+        'options': choices('$n', [
+          for (int i = max(0, n - 5); i <= n + 5; i++) '$i',
+        ], r),
+      };
+    }
+    return questions.values.toList();
+  }
+
+  List<String> choices(String a, Iterable<String> pool, Random r) {
+    final wrong = (pool.toSet()..remove(a)).toList()..shuffle(r);
+    return [a, ...wrong.take(3)]..shuffle(r);
+  }
+}
+
+List<int> neighbors(int i, int n) => [
+  if (i >= n) i - n,
+  if (i % n > 0) i - 1,
+  if (i % n < n - 1) i + 1,
+  if (i + n < n * n) i + n,
+];
+List<int> maze(int n, Random r) {
+  final cells = List.filled(n * n, 0), stack = [0];
+  while (stack.isNotEmpty) {
+    final i = stack.last,
+        options = neighbors(i, n).where((v) => cells[v] == 0).toList();
+    if (options.isEmpty) {
+      stack.removeLast();
+      continue;
+    }
+    final j = options[r.nextInt(options.length)];
+    cells[i] |= direction(j - i, n);
+    cells[j] |= direction(i - j, n);
+    stack.add(j);
+  }
+  return cells;
+}
+
+int direction(int d, int n) => d == 1
+    ? 1
+    : d == n
+    ? 2
+    : d == -1
+    ? 4
+    : 8;
+int shortest(List cells, int n) {
+  final distance = List.filled(cells.length, -1), queue = [0];
+  distance[0] = 0;
+  for (int k = 0; k < queue.length; k++) {
+    final i = queue[k];
+    for (final j in neighbors(i, n)) {
+      if (distance[j] < 0 && (cells[i] & direction(j - i, n)) != 0) {
+        distance[j] = distance[i] + 1;
+        queue.add(j);
+      }
+    }
+  }
+  return distance.last;
+}
+
+bool corner(int i, int n) =>
+    (i % n == 0 || i % n == n - 1) && (i ~/ n == 0 || i ~/ n == n - 1);
+bool ordered(List tiles) {
+  for (int i = 0; i < tiles.length; i++) {
+    if (tiles[i] != i) return false;
+  }
+  return true;
+}
+
+List<int> puzzle(int n, Random r) {
+  final ids = [
+    for (int i = 0; i < n * n; i++)
+      if (!corner(i, n)) i,
+  ];
+  final tiles = List.generate(n * n, (i) => i);
+  do {
+    final shuffled = ids.toList()..shuffle(r);
+    for (final i in ids) {
+      tiles[i] = shuffled.removeLast();
+    }
+  } while (ordered(tiles));
+  return tiles;
+}
+
+bool clash(List board, int i) {
+  if (board[i] == 0) return false;
+  for (int j = 0; j < 81; j++) {
+    if (i != j &&
+        board[i] == board[j] &&
+        (i ~/ 9 == j ~/ 9 ||
+            i % 9 == j % 9 ||
+            (i ~/ 27 == j ~/ 27 && i % 9 ~/ 3 == j % 9 ~/ 3))) {
+      return true;
+    }
+  }
+  return false;
+}
+
+class Round {
+  final Data data;
+  Round(this.data);
+  Game get game => Game.values.byName(data['game']);
+  int get level => data['level'];
+  int get size => data['size'];
+  int get score => data['score'];
+  int get index => data['index'];
+  List get tiles => data['tiles'];
+  List get questions => data['quiz'];
+  Data get current => questions[index];
+  bool get done => data['done'];
+  int get elapsed => data['elapsed'];
+  bool get timed => game == Game.chain && level == 1;
+  int get remaining => 20 - (elapsed - (data['turn'] as int));
+  bool get failed => timed && remaining <= 0;
+  static bool canResume(Game expected, dynamic snapshot) {
+    if (snapshot is! Data) return false;
+    try {
+      final s = Round(snapshot);
+      if (s.game != expected ||
+          s.done ||
+          s.level < 0 ||
+          s.level >= expected.levels.length ||
+          s.elapsed < 0 ||
+          s.index < 0 ||
+          s.score < 0 ||
+          snapshot['id'] is! int ||
+          snapshot['format'] != 1) {
+        return false;
+      }
+      switch (expected) {
+        case Game.math:
+        case Game.vocab:
+        case Game.guess:
+          return s.index < s.questions.length &&
+              s.questions.every(
+                (q) =>
+                    q['q'] is String &&
+                    q['a'] is String &&
+                    (expected == Game.guess || q['options'].length == 4),
+              );
+        case Game.chain:
+          return snapshot['used'].last is String && snapshot['turn'] is int;
+        case Game.color:
+          return s.size == 3 + s.level &&
+              s.tiles.length == s.size * s.size &&
+              s.tiles.toSet().length == s.tiles.length &&
+              s.tiles.every((v) => v is int && v >= 0 && v < s.tiles.length);
+        case Game.maze:
+          return s.size == 9 + 6 * s.level &&
+              s.tiles.length == s.size * s.size &&
+              s.index < s.tiles.length &&
+              shortest(s.tiles, s.size) > 0;
+        case Game.sudoku:
+          return s.size == 9 &&
+              s.tiles.length == 81 &&
+              snapshot['base'].length == 81 &&
+              snapshot['notes'].length == 81 &&
+              snapshot['undo'] is List;
+      }
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Round create(Game game, int level, Bank bank, int seed) {
+    final r = Random(seed);
+    final s = Round({
+      'id': seed,
+      'format': 1,
+      'game': game.name,
+      'level': level,
+      'score': 0,
+      'index': 0,
+      'elapsed': 0,
+      'turn': 0,
+      'done': false,
+      'moves': 0,
+      'tries': 0,
+    });
+    final d = s.data;
+    switch (game) {
+      case Game.math:
+      case Game.guess:
+      case Game.vocab:
+        d['quiz'] = bank.quiz(game, level, r);
+      case Game.color:
+        d['size'] = 3 + level;
+        d['tiles'] = puzzle(s.size, r);
+        d['palette'] = r.nextInt(4);
+      case Game.maze:
+        d['size'] = 9 + level * 6;
+        d['tiles'] = maze(s.size, r);
+        d['best'] = shortest(s.tiles, s.size);
+      case Game.sudoku:
+        final board = bank.boards[30 * level + r.nextInt(30)];
+        d['size'] = 9;
+        d['base'] = board;
+        d['tiles'] = board.split('').map(int.parse).toList();
+        d['notes'] = List.filled(81, 0);
+        d['undo'] = [];
+      case Game.chain:
+        d['used'] = [bank.start(r, [])];
+    }
+    return s;
+  }
+
+  void answer(String value) {
+    if (done || data['feedback'] != null) return;
+    final right =
+        value.trim().toLowerCase() == current['a'].toString().toLowerCase();
+    data['tries']++;
+    if (game == Game.guess && !right && data['tries'] < 3) return;
+    if (right) data['score']++;
+    current['given'] = value;
+    data['feedback'] = right;
+    if (index == questions.length - 1) data['done'] = true;
+  }
+
+  void next() {
+    if (done || data['feedback'] == null) return;
+    data['index']++;
+    data['tries'] = 0;
+    data.remove('feedback');
+  }
+
+  void swap(int i, int j) {
+    if (done || i == j || corner(i, size) || corner(j, size)) return;
+    final v = tiles[i];
+    tiles[i] = tiles[j];
+    tiles[j] = v;
+    data['moves']++;
+    data['done'] = ordered(tiles);
+  }
+
+  void move(int delta) {
+    final j = index + delta;
+    if (done ||
+        !neighbors(index, size).contains(j) ||
+        (tiles[index] & direction(delta, size)) == 0) {
+      return;
+    }
+    data['index'] = j;
+    data['moves']++;
+    data['done'] = j == tiles.length - 1;
+  }
+
+  void digit(int i, int value, bool note) {
+    if (done || i < 0 || data['base'][i] != '0') return;
+    final List notes = data['notes'], undo = data['undo'];
+    undo.add([i, tiles[i], notes[i]]);
+    if (undo.length > 150) undo.removeAt(0);
+    if (note && value > 0 && tiles[i] == 0) {
+      notes[i] ^= 1 << value;
+    } else {
+      tiles[i] = value;
+      notes[i] = 0;
+    }
+    data['done'] =
+        !tiles.contains(0) &&
+        !List.generate(81, (j) => j).any((j) => clash(tiles, j));
+  }
+
+  void back() {
+    final List undo = data['undo'];
+    if (done || undo.isEmpty) return;
+    final prev = undo.removeLast();
+    tiles[prev[0]] = prev[1];
+    data['notes'][prev[0]] = prev[2];
+  }
+
+  String connect(String word, Bank bank) {
+    final List used = data['used'];
+    final String prev = used.last;
+    if (done || failed) return 'Waktu habis';
+    if (!word.startsWith(prev[prev.length - 1])) {
+      return 'Awali dengan ${prev[prev.length - 1].toUpperCase()}';
+    }
+    if (used.contains(word)) return 'Kata sudah dipakai';
+    if (!bank.dictionary.contains(word)) return 'Belum ada di kamus lokal';
+    used.add(word);
+    data['turn'] = elapsed;
+    data['score']++;
+    data['done'] = score == 10;
+    if (!done && !bank.canContinue(word, used)) {
+      used.add(bank.start(Random(data['id'] + score), used));
+      return 'Jalur buntu, lanjut dengan kata baru';
+    }
+    return '';
+  }
+
+  (int, int) get reward {
+    if (!done || failed) return (0, 0);
+    final gold = switch (game) {
+      Game.math || Game.vocab => 5 + score,
+      Game.guess => 5 + score * 2,
+      Game.chain => 15,
+      Game.sudoku => 20 + level * 10,
+      _ => 10 + level * 5,
+    };
+    return (gold * 2, gold);
+  }
+}
