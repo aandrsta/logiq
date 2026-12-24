@@ -1,5 +1,8 @@
 import 'dart:math';
 
+import 'challenges.dart';
+import 'riddles.dart';
+
 typedef Data = Map<String, dynamic>;
 const normal = ['Mudah', 'Sedang', 'Sulit'];
 
@@ -34,6 +37,21 @@ enum Game {
     'Sambung Kata',
     'Bahasa',
     'Mulai dengan huruf terakhir kata sebelumnya. Buat 10 sambungan berbeda dari kamus lokal. Mode cepat memberi 20 detik per kata.',
+  ),
+  logic(
+    'Teka-teki Logika',
+    'Logika',
+    'Pecahkan 5 soal. Pilih satu jawaban dan baca pembahasannya. Satu petunjuk tersedia per soal.',
+  ),
+  differences(
+    'Cari Perbedaan',
+    'Visual',
+    'Temukan semua perbedaan di 3 pasang gambar. Ketuk salah satu gambar. Ada 3 petunjuk per sesi.',
+  ),
+  memory(
+    'Ingat Pola',
+    'Visual',
+    'Ulangi 5 pola sesuai urutan. Tiga kesalahan dalam satu ronde mengakhiri sesi.',
   );
 
   const Game(this.title, this.category, this.help);
@@ -223,6 +241,19 @@ class Round {
   Game get game => Game.values.byName(data['game']);
   int get level => data['level'];
   int get size => data['size'];
+  bool get isQuiz => data.containsKey('quiz');
+  String get progress => switch (game) {
+    Game.differences => '$score dari ${3 * perScene} perbedaan',
+    Game.memory =>
+      'Ronde ${index + 1} dari 5 · ${partial.length}/${sequence.length} petak',
+    Game.chain => '$score dari 10 sambungan',
+    Game.sudoku =>
+      '${81 - tiles.where((v) => v == 0).length} dari 81 sel terisi',
+    Game.maze => '${data['moves']} langkah',
+    Game.color =>
+      '${tiles.indexed.where((e) => e.$1 == e.$2).length} dari ${tiles.length} ubin tepat',
+    _ => 'Soal ${index + 1} dari ${questions.length} · $score benar',
+  };
   int get score => data['score'];
   int get index => data['index'];
   List get tiles => data['tiles'];
@@ -231,8 +262,13 @@ class Round {
   bool get done => data['done'];
   int get elapsed => data['elapsed'];
   bool get timed => game == Game.chain && level == 1;
-  int get remaining => 20 - (elapsed - (data['turn'] as int));
-  bool get failed => timed && remaining <= 0;
+  int get part => data['part'] ?? 0;
+  int get turnPart => data['turnPart'] ?? 0;
+  int get remaining =>
+      20 - ((elapsed - (data['turn'] as int)) * 10 + part - turnPart) ~/ 10;
+  int get displaySeconds => timed ? remaining : elapsed;
+  bool get failed =>
+      (timed && remaining <= 0) || (game == Game.memory && data['tries'] >= 3);
   static bool canResume(Game expected, dynamic snapshot) {
     if (snapshot is! Data) return false;
     try {
@@ -244,39 +280,119 @@ class Round {
           s.elapsed < 0 ||
           s.index < 0 ||
           s.score < 0 ||
+          snapshot['tries'] is! int ||
+          snapshot['moves'] is! int ||
+          snapshot['tries'] < 0 ||
+          snapshot['moves'] < 0 ||
+          (snapshot['part'] ?? 0) is! int ||
+          (snapshot['part'] ?? 0) < 0 ||
+          (snapshot['part'] ?? 0) >= 10 ||
+          (snapshot['selected'] ?? -1) is! int ||
+          (snapshot['selected'] ?? -1) < -1 ||
+          (snapshot['selected'] ?? -1) >= (snapshot['tiles']?.length ?? 0) ||
+          (snapshot['draft'] ?? '') is! String ||
+          (snapshot['message'] ?? '') is! String ||
           snapshot['id'] is! int ||
           snapshot['format'] != 1) {
         return false;
       }
       switch (expected) {
+        case Game.memory:
+          return s.validPattern;
+        case Game.differences:
+          return s.validScenes;
+        case Game.logic:
         case Game.math:
         case Game.vocab:
         case Game.guess:
-          return s.index < s.questions.length &&
+          return s.questions.length ==
+                  (expected == Game.guess || expected == Game.logic ? 5 : 10) &&
+              s.index < s.questions.length &&
+              s.score <= s.index + (snapshot['feedback'] == true ? 1 : 0) &&
+              !(s.index == s.questions.length - 1 &&
+                  snapshot['feedback'] != null) &&
+              (snapshot['feedback'] ?? false) is bool &&
               s.questions.every(
                 (q) =>
+                    q is Data &&
+                    (expected != Game.logic ||
+                        q['hint'] is String && q['example'] is String) &&
                     q['q'] is String &&
+                    q['q'].isNotEmpty &&
                     q['a'] is String &&
-                    (expected == Game.guess || q['options'].length == 4),
+                    q['a'].isNotEmpty &&
+                    (q['reading'] ?? '') is String &&
+                    (q['example'] ?? '') is String &&
+                    (expected == Game.guess
+                        ? q['a'].length >= 2
+                        : q['options'] is List &&
+                              q['options'].length == 4 &&
+                              q['options'].toSet().length == 4 &&
+                              q['options'].contains(q['a']) &&
+                              q['options'].every((o) => o is String)),
               );
         case Game.chain:
-          return snapshot['used'].last is String && snapshot['turn'] is int;
+          return snapshot['used'] is List &&
+              snapshot['used'].isNotEmpty &&
+              snapshot['used'].every((w) => w is String && w.isNotEmpty) &&
+              s.score < 10 &&
+              snapshot['turn'] is int &&
+              snapshot['turn'] >= 0 &&
+              s.turnPart >= 0 &&
+              s.turnPart < 10 &&
+              snapshot['turn'] * 10 + s.turnPart <= s.elapsed * 10 + s.part &&
+              !s.failed;
         case Game.color:
-          return s.size == 3 + s.level &&
+          return snapshot['palette'] is int &&
+              snapshot['palette'] >= 0 &&
+              snapshot['palette'] < 4 &&
+              !ordered(s.tiles) &&
+              s.tiles.indexed.every(
+                (e) => !corner(e.$1, s.size) || e.$1 == e.$2,
+              ) &&
+              s.size == 3 + s.level &&
               s.tiles.length == s.size * s.size &&
               s.tiles.toSet().length == s.tiles.length &&
               s.tiles.every((v) => v is int && v >= 0 && v < s.tiles.length);
         case Game.maze:
           return s.size == 9 + 6 * s.level &&
               s.tiles.length == s.size * s.size &&
-              s.index < s.tiles.length &&
+              s.tiles.every((m) => m is int && m > 0 && m < 16) &&
+              s.tiles.indexed.every(
+                (e) => neighbors(e.$1, s.size).every(
+                  (j) =>
+                      ((e.$2 & direction(j - e.$1, s.size)) != 0) ==
+                      ((s.tiles[j] & direction(e.$1 - j, s.size)) != 0),
+                ),
+              ) &&
+              s.index < s.tiles.length - 1 &&
               shortest(s.tiles, s.size) > 0;
         case Game.sudoku:
           return s.size == 9 &&
               s.tiles.length == 81 &&
-              snapshot['base'].length == 81 &&
+              snapshot['base'] is String &&
+              RegExp(r'^[0-9]{81}$').hasMatch(snapshot['base']) &&
+              s.tiles.indexed.every(
+                (e) =>
+                    e.$2 is int &&
+                    e.$2 >= 0 &&
+                    e.$2 <= 9 &&
+                    (snapshot['base'][e.$1] == '0' ||
+                        snapshot['base'][e.$1] == '${e.$2}'),
+              ) &&
+              snapshot['notes'] is List &&
+              snapshot['notes'].every((v) => v is int && v >= 0 && v < 1024) &&
               snapshot['notes'].length == 81 &&
-              snapshot['undo'] is List;
+              snapshot['undo'] is List &&
+              snapshot['undo'].every(
+                (u) =>
+                    u is List &&
+                    u.length == 3 &&
+                    u.every((v) => v is int && v >= 0) &&
+                    u[0] < 81 &&
+                    u[1] < 10 &&
+                    u[2] < 1024,
+              );
       }
     } catch (_) {
       return false;
@@ -300,6 +416,12 @@ class Round {
     });
     final d = s.data;
     switch (game) {
+      case Game.logic:
+        d['quiz'] = logicQuiz(level, r);
+      case Game.memory:
+        setupPatterns(s, r);
+      case Game.differences:
+        setupScenes(s, r);
       case Game.math:
       case Game.guess:
       case Game.vocab:
@@ -400,6 +522,7 @@ class Round {
     if (!bank.dictionary.contains(word)) return 'Belum ada di kamus lokal';
     used.add(word);
     data['turn'] = elapsed;
+    data['turnPart'] = part;
     data['score']++;
     data['done'] = score == 10;
     if (!done && !bank.canContinue(word, used)) {
@@ -413,6 +536,8 @@ class Round {
     if (!done || failed) return (0, 0);
     final gold = switch (game) {
       Game.math || Game.vocab => 5 + score,
+      Game.logic => 5 + score * 2 + level * 2,
+      Game.differences => 15 + level * 5,
       Game.guess => 5 + score * 2,
       Game.chain => 15,
       Game.sudoku => 20 + level * 10,

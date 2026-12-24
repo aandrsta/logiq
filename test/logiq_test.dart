@@ -192,7 +192,11 @@ void main() {
     await tester.tap(find.text('Lanjutkan · Math Quiz'));
     await tester.pumpAndSettle();
     expect(find.byType(Play), findsOneWidget);
-    await tester.pageBack();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Akhiri sesi'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Akhiri'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Profil'));
     await tester.pumpAndSettle();

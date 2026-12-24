@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
+import 'package:flutter/foundation.dart';
 import 'package:sqflite/sqflite.dart';
 
 import 'games.dart';
@@ -26,10 +27,13 @@ const badges = {
   'Langkah Pertama': 'Selesaikan satu sesi',
   'Sempurna': 'Jawab semua soal kuis dengan benar',
   'Poliglot': 'Selesaikan Vocab Inggris dan Jepang',
-  'Penjelajah': 'Selesaikan ketujuh game',
+  'Penjelajah': 'Selesaikan semua 10 game',
   'Kolektor': 'Miliki 3 kosmetik',
   'Navigator': 'Selesaikan labirin lewat rute terpendek',
   'Tekun': 'Selesaikan 25 sesi',
+  'Detektif': 'Jawab 5 teka-teki logika dengan benar',
+  'Mata jeli': 'Temukan seluruh perbedaan',
+  'Daya ingat': 'Tuntaskan 5 ronde Ingat Pola',
 };
 Future<Bank> loadBank() async => Bank(
   await Future.wait([
@@ -39,7 +43,7 @@ Future<Bank> loadBank() async => Bank(
 );
 typedef Writer = Future<void> Function(String json, Data? event);
 
-class Player {
+class Player extends ChangeNotifier {
   final Bank bank;
   final Data state;
   final Writer write;
@@ -47,7 +51,7 @@ class Player {
     : state =
           restored ??
           {
-            'version': 1,
+            'version': 2,
             'name': 'Pemain',
             'xp': 0,
             'gold': 0,
@@ -61,7 +65,33 @@ class Player {
             'haptic': true,
             'still': false,
             'assist': false,
-          };
+          } {
+    final old = state['version'] == 1;
+    if (!old && state['version'] != 2) {
+      throw StateError('Format profil belum didukung');
+    }
+    Data valid(dynamic entries) {
+      final result = <String, dynamic>{};
+      if (entries is Map) {
+        for (final key in entries.keys) {
+          final game = Game.values.where((g) => g.name == key).firstOrNull;
+          if (game != null && Round.canResume(game, entries[key])) {
+            result[game.name] = entries[key];
+          } else {
+            damaged++;
+          }
+        }
+      }
+      return result;
+    }
+
+    state['legacy'] = valid(old ? state['active'] : state['legacy']);
+    state['active'] = old ? <String, dynamic>{} : valid(state['active']);
+    state['version'] = 2;
+  }
+  int damaged = 0;
+  Data get legacy => state['legacy'];
+
   static Future<Player> open() async {
     final bank = await loadBank();
     final db = await openDatabase(
@@ -80,20 +110,21 @@ class Player {
     final Data? saved = records.isEmpty
         ? null
         : jsonDecode(records.first['snapshot'] as String);
-    if (saved != null && saved['version'] != 1) {
-      throw StateError('Format profil belum didukung');
-    }
-    return Player(
-      bank,
-      (json, event) => db.transaction((txn) async {
+    var previous = records.firstOrNull?['snapshot'];
+    return Player(bank, (json, event) async {
+      await db.transaction((txn) async {
+        // Reject a stale engine after the Android task has been recreated.
+        if ((await txn.query('player')).firstOrNull?['snapshot'] != previous) {
+          throw StateError('Profil sudah berubah');
+        }
         if (event != null) await txn.insert('ledger', event);
         await txn.insert('player', {
           'id': 1,
           'snapshot': json,
         }, conflictAlgorithm: ConflictAlgorithm.replace);
-      }),
-      saved,
-    );
+      });
+      previous = json;
+    }, saved);
   }
 
   Data get active => state['active'];
@@ -114,38 +145,116 @@ class Player {
 
   late Future<void> _queue = Future.value();
   String? error;
-  final _pending = <(String, Data?)>[];
-  // Serialize immutable snapshots. Retry failed writes before any later snapshot.
-  Future<void> save([Data? event]) {
-    final snapshot = jsonEncode(state);
-    _queue = _queue.then((_) async {
-      if (_pending.isNotEmpty && _pending.last.$2 == null) {
-        _pending.removeLast();
-      }
-      _pending.add((snapshot, event));
+  final _live = <Game, Round>{};
+  final _started = Expando<bool>();
+  // Compute changes in commit order. A rejected operation is never replayed
+  // by a later settings write or a callback for an older round.
+  Future<bool> _serial(Future<bool> Function() operation) {
+    final result = _queue.then((_) async {
       try {
-        while (_pending.isNotEmpty) {
-          final (json, change) = _pending.first;
-          await write(json, change);
-          _pending.removeAt(0);
-        }
-        error = null;
-      } catch (e) {
-        error = 'Penyimpanan gagal. Coba lagi sebelum keluar.';
+        return await operation();
+      } catch (_) {
+        error = 'Penyimpanan gagal. Coba lagi.';
+        return false;
       }
     });
-    return _queue;
+    _queue = result.then((_) {});
+    return result;
   }
 
-  Future<void> record(Round round) {
-    final d = round.data, key = round.game.name;
-    if (active[key]?['id'] != d['id']) return _queue;
-    active.remove(key);
-    if (!round.done) {
-      active[key] = d;
-      return save();
+  Future<bool> _commit(Data changes, [Data? event]) async {
+    await write(jsonEncode({...state, ...changes}), event);
+    state.addAll(changes);
+    error = null;
+    return true;
+  }
+
+  Future<bool> setting(String key, bool value) {
+    state[key] = value;
+    notifyListeners();
+    return save();
+  }
+
+  Future<bool> save() => _serial(() => _commit({}));
+
+  Future<bool> recover(String key, bool keep, {bool replace = false}) =>
+      _serial(() async {
+        if (!legacy.containsKey(key) ||
+            (keep && active.containsKey(key) && !replace)) {
+          return false;
+        }
+        return _commit({
+          'legacy': {...legacy}..remove(key),
+          if (keep)
+            'active': ({...active}
+              ..remove(key)
+              ..[key] = legacy[key]),
+        });
+      });
+
+  Future<bool> begin(Round s) => _serial(() async {
+    if (_started[s] == true || s.done || _live.containsKey(s.game)) {
+      return false;
     }
-    if (round.failed) return save();
+    final key = s.game.name;
+    if (active.containsKey(key)) {
+      await _commit({
+        'active': {...active}..remove(key),
+      });
+    }
+    _started[s] = true;
+    _live[s.game] = s;
+    return true;
+  });
+
+  void discard(Round s) {
+    if (_live[s.game] == s) _live.remove(s.game);
+  }
+
+  Future<bool> storeRound(Round s) {
+    final Data frozen = jsonDecode(jsonEncode(s.data));
+    return _serial(() async {
+      if (_live[s.game] != s || s.done || !Round.canResume(s.game, frozen)) {
+        return false;
+      }
+      await _commit({
+        'active': {...active, s.game.name: frozen},
+      });
+      discard(s);
+      return true;
+    });
+  }
+
+  Future<bool> record(Round round) => _serial(() async {
+    if (!round.done || _live[round.game] != round) return false;
+    if (!round.failed) {
+      final draft = _draft();
+      final event = draft._award(round);
+      await _commit(draft._economy, event);
+    }
+    discard(round);
+    return true;
+  });
+  // Keep profile edits made during I/O independent of ledger commits.
+  Data get _economy => {
+    for (final k in [
+      'stats',
+      'gold',
+      'xp',
+      'badges',
+      'pins',
+      'owned',
+      'en',
+      'jp',
+    ])
+      k: state[k],
+  };
+  Player _draft() => Player(bank, write, {
+    'version': 2,
+    ...jsonDecode(jsonEncode(_economy)) as Data,
+  });
+  Data _award(Round round) {
+    final d = round.data, key = round.game.name;
     final (xp, gold) = round.reward;
     state['gold'] += gold;
     state['xp'] += xp;
@@ -162,17 +271,20 @@ class Player {
     unlock('Poliglot', state['en'] == true && state['jp'] == true);
     unlock('Penjelajah', stats.length == Game.values.length);
     unlock('Sempurna', round.isQuiz && round.score == round.questions.length);
+    unlock('Detektif', round.game == Game.logic && round.score == 5);
+    unlock('Mata jeli', round.game == Game.differences);
+    unlock('Daya ingat', round.game == Game.memory);
     unlock('Navigator', round.game == Game.maze && d['moves'] == d['best']);
     unlock(
       'Tekun',
       stats.values.fold<int>(0, (n, s) => n + (s['count'] as int)) >= 25,
     );
-    return save({
+    return {
       'id': 'reward/${d['id']}',
       'gold': gold,
       'xp': xp,
       'info': '$key/$mode',
-    });
+    };
   }
 
   void unlock(String name, bool yes) {
@@ -182,37 +294,30 @@ class Player {
     }
   }
 
-  Future<void> begin(Round s) {
-    active[s.game.name] = s.data;
-    return record(s);
-  }
-
-  Future<void> buy(String id) {
+  Future<bool> buy(String id) => _serial(() async {
     final item = shop[id];
-    if (item == null || owned.contains(id) || gold < item.cost) return _queue;
-    owned.add(id);
-    state['gold'] -= item.cost;
-    unlock('Kolektor', owned.length >= 3);
-    return save({
+    if (item == null || owned.contains(id) || gold < item.cost) return false;
+    final draft = _draft();
+    draft.owned.add(id);
+    draft.state['gold'] -= item.cost;
+    draft.unlock('Kolektor', draft.owned.length >= 3);
+    return _commit(draft._economy, {
       'id': 'buy/$id',
       'gold': -item.cost,
       'xp': 0,
       'info': item.slot,
     });
-  }
+  });
 
-  Future<void> equip(String id) {
-    if (!owned.contains(id)) return _queue;
+  Future<bool> equip(String id) => _serial(() async {
+    if (!owned.contains(id)) return false;
     final slot = shop[id]!.slot;
-    if (wear[slot] == id) {
-      wear.remove(slot);
+    final next = {...wear};
+    if (next[slot] == id) {
+      next.remove(slot);
     } else {
-      wear[slot] = id;
+      next[slot] = id;
     }
-    return save();
-  }
-}
-
-extension QuizType on Round {
-  bool get isQuiz => data.containsKey('quiz');
+    return _commit({'wear': next});
+  });
 }

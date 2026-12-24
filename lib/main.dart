@@ -4,12 +4,27 @@ import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
 
 import 'art.dart';
+import 'catalog.dart';
 import 'games.dart';
 import 'player.dart';
 import 'play.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  runApp(
+    const MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: Scaffold(
+        backgroundColor: ink,
+        body: Center(
+          child: CircularProgressIndicator(
+            color: mint,
+            semanticsLabel: 'Membuka profil',
+          ),
+        ),
+      ),
+    ),
+  );
   try {
     runApp(Logiq(await Player.open()));
   } catch (_) {
@@ -32,43 +47,91 @@ class Logiq extends StatelessWidget {
   final Player player;
   const Logiq(this.player, {super.key});
   @override
-  Widget build(BuildContext context) => MaterialApp(
-    title: 'Logiq',
-    debugShowCheckedModeBanner: false,
-    theme: ThemeData(
-      brightness: Brightness.dark,
-      scaffoldBackgroundColor: ink,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: mint,
-        brightness: Brightness.dark,
-        surface: panel,
-        primary: mint,
-        onPrimary: ink,
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: player,
+    builder: (_, child) => MaterialApp(
+      title: 'Logiq',
+      debugShowCheckedModeBanner: false,
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(
+          disableAnimations:
+              player.state['still'] || MediaQuery.disableAnimationsOf(context),
+        ),
+        child: child!,
       ),
-      appBarTheme: const AppBarTheme(
-        backgroundColor: ink,
-        scrolledUnderElevation: 0,
-      ),
-      filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(
-          minimumSize: const Size(48, 50),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(13),
+      theme: ThemeData(
+        iconButtonTheme: IconButtonThemeData(
+          style: IconButton.styleFrom(
+            minimumSize: const Size(48, 48),
+            enableFeedback: player.state['sound'],
           ),
-          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        ),
+        bottomSheetTheme: const BottomSheetThemeData(
+          backgroundColor: panel,
+          modalBackgroundColor: panel,
+        ),
+        dialogTheme: const DialogThemeData(backgroundColor: panel),
+        textButtonTheme: TextButtonThemeData(
+          style: TextButton.styleFrom(
+            enableFeedback: player.state['sound'],
+            minimumSize: const Size(48, 48),
+          ),
+        ),
+        outlinedButtonTheme: OutlinedButtonThemeData(
+          style: OutlinedButton.styleFrom(
+            enableFeedback: player.state['sound'],
+            minimumSize: const Size(48, 50),
+            side: const BorderSide(color: mint),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(13),
+            ),
+          ),
+        ),
+        listTileTheme: ListTileThemeData(
+          enableFeedback: player.state['sound'],
+          textColor: paper,
+          iconColor: soft,
+        ),
+        dividerColor: const Color(0xff444974),
+        brightness: Brightness.dark,
+        scaffoldBackgroundColor: ink,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: mint,
+          brightness: Brightness.dark,
+          surface: panel,
+          primary: mint,
+          onPrimary: ink,
+        ),
+        appBarTheme: const AppBarTheme(
+          backgroundColor: ink,
+          scrolledUnderElevation: 0,
+        ),
+        filledButtonTheme: FilledButtonThemeData(
+          style: FilledButton.styleFrom(
+            enableFeedback: player.state['sound'],
+            minimumSize: const Size(48, 50),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(13),
+            ),
+            textStyle: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
+        inputDecorationTheme: const InputDecorationTheme(
+          fillColor: panel,
+          border: OutlineInputBorder(),
+          filled: true,
+        ),
+        navigationBarTheme: const NavigationBarThemeData(
+          backgroundColor: panel,
+          indicatorColor: Color(0xff37516a),
+          height: 72,
         ),
       ),
-      inputDecorationTheme: const InputDecorationTheme(
-        border: OutlineInputBorder(),
-        filled: true,
-      ),
-      navigationBarTheme: const NavigationBarThemeData(
-        backgroundColor: panel,
-        indicatorColor: Color(0xff37516a),
-        height: 72,
-      ),
+      home: Home(player),
     ),
-    home: Home(player),
   );
 }
 
@@ -86,6 +149,7 @@ class _HomeState extends State<Home> {
   String? trial;
   bool closet = false;
   final scroll = ScrollController();
+  double position = 0;
   @override
   void dispose() {
     scroll.dispose();
@@ -93,6 +157,7 @@ class _HomeState extends State<Home> {
   }
 
   void select(int i) {
+    if (page == 0 && scroll.hasClients) position = scroll.offset;
     setState(() {
       page = i;
       trial = null;
@@ -100,6 +165,13 @@ class _HomeState extends State<Home> {
       category = 'Semua';
     });
     if (scroll.hasClients) scroll.jumpTo(0);
+    if (i == 0) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && scroll.hasClients) {
+          scroll.jumpTo(position.clamp(0.0, scroll.position.maxScrollExtent));
+        }
+      });
+    }
   }
 
   Future<void> update([Future<void>? action]) async {
@@ -108,22 +180,18 @@ class _HomeState extends State<Home> {
   }
 
   Future<void> launch(Game game, {bool resume = false}) async {
-    var saved = p.active[game.name];
-    if (saved != null && !Round.canResume(game, saved)) {
-      if (!await confirm(
-        context,
-        'Sesi tidak dapat dibuka',
-        'Hapus sesi ${game.title} ini dan mulai ulang? Saldo dan koleksi tetap tersimpan.',
-        'Mulai ulang',
-      )) {
-        return;
-      }
-      p.active.remove(game.name);
-      await update();
-      if (!mounted) return;
-      saved = null;
-      resume = false;
+    if (launching) return;
+    launching = true;
+    try {
+      await choose(game, resume);
+    } finally {
+      launching = false;
     }
+  }
+
+  bool launching = false;
+  Future<void> choose(Game game, bool resume) async {
+    final saved = p.active[game.name];
     int? level;
     if (!resume) {
       level = await showModalBottomSheet<int>(
@@ -131,14 +199,40 @@ class _HomeState extends State<Home> {
         isScrollControlled: true,
         useSafeArea: true,
         showDragHandle: true,
+        sheetAnimationStyle: p.state['still']
+            ? AnimationStyle.noAnimation
+            : null,
         builder: (context) => SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(22, 0, 22, 32),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(game.title, style: heading),
+              Row(
+                children: [
+                  CustomPaint(
+                    painter: Pixel(game.name),
+                    size: const Size.square(44),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(child: Text(game.title, style: heading)),
+                ],
+              ),
               const SizedBox(height: 10),
               Text(game.help),
+              const SizedBox(height: 10),
+              Text(
+                'Contoh  ·  ${game.example}',
+                style: const TextStyle(color: mint),
+              ),
+              if (game != Game.chain)
+                Text(
+                  '${game.byScore
+                      ? (game == Game.guess || game == Game.logic)
+                            ? '5 soal · '
+                            : '10 soal · '
+                      : ''}Tanpa batas waktu',
+                  style: const TextStyle(color: soft),
+                ),
               const SizedBox(height: 16),
               if (saved != null) ...[
                 FilledButton(
@@ -154,7 +248,14 @@ class _HomeState extends State<Home> {
               for (final (i, l) in game.levels.indexed)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: Text(l),
+                  title: Text(
+                    l,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  subtitle: Text(
+                    game.levelInfo(i),
+                    style: const TextStyle(color: soft),
+                  ),
                   trailing: const Icon(Icons.play_arrow_rounded, color: mint),
                   onTap: () => Navigator.pop(context, i),
                 ),
@@ -182,16 +283,34 @@ class _HomeState extends State<Home> {
             p.bank,
             DateTime.now().microsecondsSinceEpoch,
           );
-    await p.begin(s);
+    if (!await p.begin(s)) {
+      if (mounted) {
+        setState(() {});
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Ronde belum dibuka. Simpanan tetap utuh. Pilih game untuk mencoba lagi.',
+            ),
+          ),
+        );
+      }
+      return;
+    }
     if (!mounted) return;
     final result = await Navigator.push<String>(
       context,
-      MaterialPageRoute(builder: (_) => Play(p, s)),
+      p.state['still']
+          ? PageRouteBuilder<String>(
+              transitionDuration: Duration.zero,
+              reverseTransitionDuration: Duration.zero,
+              pageBuilder: (_, _, _) => Play(p, s),
+            )
+          : MaterialPageRoute(builder: (_) => Play(p, s)),
     );
     if (!mounted) return;
     setState(() {});
     if (result == 'shop') select(1);
-    if (result == 'again') await launch(game);
+    if (result == 'again') await choose(game, false);
   }
 
   Widget hero({bool profile = false, Data? preview}) {
@@ -202,7 +321,10 @@ class _HomeState extends State<Home> {
       child: CustomPaint(
         painter: Pixel('sky', wear),
         child: Container(
-          padding: const EdgeInsets.fromLTRB(12, 22, 12, 16),
+          padding: EdgeInsets.symmetric(
+            horizontal: 12,
+            vertical: profile ? 16 : 9,
+          ),
           decoration: const BoxDecoration(
             gradient: LinearGradient(
               colors: [Color(0x110e0a2a), Color(0xa010102a)],
@@ -216,18 +338,24 @@ class _HomeState extends State<Home> {
                 wear,
                 photo: profile ? p.state['photo'] : null,
                 still: p.state['still'],
-                size: 86,
+                size: profile ? 86 : 62,
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('LEVEL $lv', style: label.copyWith(color: gold)),
-                    Text(
-                      p.state['name'],
-                      style: heading,
-                      overflow: TextOverflow.ellipsis,
+                    Wrap(
+                      spacing: 10,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text('LV $lv', style: label.copyWith(color: gold)),
+                        Text(
+                          p.state['name'],
+                          style: heading,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 9),
                     LinearProgressIndicator(
@@ -238,7 +366,10 @@ class _HomeState extends State<Home> {
                       borderRadius: BorderRadius.circular(2),
                     ),
                     const SizedBox(height: 5),
-                    Text('$xp / $need XP', style: label.copyWith(color: paper)),
+                    Text(
+                      '$xp / $need XP${profile ? '  ·  Sisa ${need - xp} XP' : ''}',
+                      style: label.copyWith(color: paper, letterSpacing: .3),
+                    ),
                   ],
                 ),
               ),
@@ -260,11 +391,14 @@ class _HomeState extends State<Home> {
       children: [
         for (final t in tags)
           Padding(
-            padding: const EdgeInsets.only(right: 8),
+            padding: const EdgeInsets.only(right: 6),
             child: ChoiceChip(
+              padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 6),
+              labelPadding: const EdgeInsets.symmetric(horizontal: 5),
               showCheckmark: false,
               selectedColor: mint,
               labelStyle: TextStyle(
+                fontSize: 13,
                 color: t == selected ? ink : soft,
                 fontWeight: FontWeight.bold,
               ),
@@ -283,48 +417,64 @@ class _HomeState extends State<Home> {
     final last = p.active.isEmpty
         ? null
         : Game.values.byName(p.active.keys.last);
-    Widget card(Game g) {
-      final c = accents[g.index];
-      return Box(
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                CustomPaint(
-                  size: const Size.square(46),
-                  painter: Pixel(g.name),
-                ),
-                const Spacer(),
-                Icon(
-                  p.active.containsKey(g.name)
-                      ? Icons.pause_circle_filled
-                      : Icons.play_circle_fill_rounded,
-                  color: c,
-                  size: 24,
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Text(g.title, style: heading.copyWith(fontSize: 16)),
-            Text(
-              g.category,
-              style: TextStyle(
-                color: c,
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ],
-        ),
-        padding: const EdgeInsets.all(13),
-        color: Color.lerp(panel, c, .09)!,
-        tap: () => launch(g),
-      );
-    }
-
     return [
       hero(),
+      if (p.damaged > 0)
+        Text(
+          'Sesi rusak dilewati (${p.damaged}). Kamu bisa mulai lagi dari katalog.',
+          style: const TextStyle(color: gold),
+        ),
+      for (final entry in p.legacy.entries)
+        Builder(
+          builder: (context) {
+            final old = Round(entry.value);
+            return Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Box(
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('PEMULIHAN VERSI LAMA', style: label),
+                    Text(
+                      '${old.game.title} · ${old.game.levels[old.level]}',
+                      style: heading,
+                    ),
+                    Text(old.progress),
+                    const Text('Pilih sekali untuk ronde lama ini.'),
+                    Wrap(
+                      children: [
+                        FilledButton(
+                          onPressed: () async {
+                            final replace = p.active.containsKey(entry.key);
+                            if (replace &&
+                                !await confirm(
+                                  context,
+                                  'Ganti simpanan?',
+                                  'Ronde lama akan menggantikan simpanan ${old.game.title} saat ini.',
+                                  'Ganti',
+                                )) {
+                              return;
+                            }
+                            if (mounted) {
+                              await update(
+                                p.recover(entry.key, true, replace: replace),
+                              );
+                            }
+                          },
+                          child: const Text('Simpan'),
+                        ),
+                        TextButton(
+                          onPressed: () => update(p.recover(entry.key, false)),
+                          child: const Text('Buang'),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
       if (last != null) ...[
         const SizedBox(height: 16),
         Box(
@@ -332,37 +482,69 @@ class _HomeState extends State<Home> {
             children: [
               const Icon(Icons.replay, color: mint),
               const SizedBox(width: 10),
-              Expanded(child: Text('Lanjutkan · ${last.title}')),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Lanjutkan · ${last.title}',
+                      style: const TextStyle(
+                        color: mint,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Text(
+                      '${last.levels[p.active[last.name]['level']]} · ${Round(p.active[last.name]).progress}',
+                    ),
+                  ],
+                ),
+              ),
               const Icon(Icons.chevron_right),
             ],
           ),
           tap: () => launch(last, resume: true),
         ),
       ],
-      const SizedBox(height: 24),
-      const Text('Pilih permainan', style: heading),
+      const SizedBox(height: 18),
+      Row(
+        children: [
+          const Expanded(child: Text('Pilih permainan', style: heading)),
+          Text('${games.length} GAME', style: label),
+        ],
+      ),
       const SizedBox(height: 6),
       choices(
-        ['Semua', 'Logika', 'Angka', 'Bahasa'],
+        ['Semua', ...Game.values.map((g) => g.category).toSet()],
         filter,
         (v) => filter = v,
       ),
-      for (int i = 0; i < games.length; i += 2)
-        Padding(
-          padding: const EdgeInsets.only(top: 14),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+      const SizedBox(height: 10),
+      LayoutBuilder(
+        builder: (context, box) {
+          final target = MediaQuery.textScalerOf(context).scale(138);
+          final columns = ((box.maxWidth + 12) / (target + 12)).floor().clamp(
+            1,
+            4,
+          );
+          final width = (box.maxWidth - 12 * (columns - 1)) / columns;
+          return Wrap(
+            spacing: 12,
+            runSpacing: 16,
             children: [
-              Expanded(child: card(games[i])),
-              const SizedBox(width: 12),
-              Expanded(
-                child: i + 1 < games.length
-                    ? card(games[i + 1])
-                    : const SizedBox(),
-              ),
+              for (final g in games)
+                SizedBox(
+                  width: width,
+                  child: GameTile(
+                    g,
+                    g.tagline,
+                    p.active.containsKey(g.name),
+                    () => launch(g),
+                  ),
+                ),
             ],
-          ),
-        ),
+          );
+        },
+      ),
     ];
   }
 
@@ -398,7 +580,7 @@ class _HomeState extends State<Home> {
       if (trial != null)
         TextButton(
           onPressed: () => setState(() => trial = null),
-          child: Text('Tutup pratinjau · $trial'),
+          child: Text('Dicoba · $trial   ×  Tutup'),
         ),
       const SizedBox(height: 14),
       SegmentedButton<bool>(
@@ -443,7 +625,19 @@ class _HomeState extends State<Home> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(item.slot, style: label),
+                          Text(
+                            '${item.slot} · ${on
+                                ? 'Terpasang'
+                                : owned
+                                ? 'Dimiliki'
+                                : trial == id
+                                ? 'Dicoba'
+                                : 'Katalog'}',
+                            style: label.copyWith(
+                              color: on ? mint : soft,
+                              letterSpacing: .2,
+                            ),
+                          ),
                           Text(
                             id,
                             style: const TextStyle(
@@ -453,7 +647,7 @@ class _HomeState extends State<Home> {
                           ),
                           if (!owned)
                             Text(
-                              '${item.cost} Gold',
+                              '${item.cost} Gold · ${p.gold < item.cost ? 'Kurang ${item.cost - p.gold}' : 'Sisa ${p.gold - item.cost}'}',
                               style: const TextStyle(color: gold),
                             ),
                         ],
@@ -489,6 +683,7 @@ class _HomeState extends State<Home> {
     final result = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
+        scrollable: true,
         title: const Text('Nama pemain'),
         content: TextFormField(
           initialValue: name,
@@ -576,6 +771,9 @@ class _HomeState extends State<Home> {
             Icons.diamond,
             Icons.route,
             Icons.bolt,
+            Icons.lightbulb,
+            Icons.search,
+            Icons.grid_view,
           ][i],
           color: p.earned.containsKey(key) ? gold : soft,
         ),
@@ -612,19 +810,28 @@ class _HomeState extends State<Home> {
             : const Icon(Icons.lock_outline),
       ),
     const Divider(),
-    const Text('Statistik', style: heading),
+    TextButton.icon(
+      onPressed: () {
+        select(1);
+        setState(() => closet = true);
+      },
+      icon: const Icon(Icons.checkroom),
+      label: Text('Lemari · ${p.owned.length} dari ${shop.length} item'),
+    ),
+    const Text('Statistik dan rekor', style: heading),
     for (final g in Game.values)
       ExpansionTile(
         tilePadding: EdgeInsets.zero,
         title: Text(g.title),
-        trailing: Text('${p.stats[g.name]?['count'] ?? 0} sesi'),
+        subtitle: Text('${p.stats[g.name]?['count'] ?? 0} sesi selesai'),
         children: [
+          if (p.stats[g.name] == null) const Text('Belum ada rekor.'),
           for (final level in g.levels)
             if (p.stats[g.name]?[level] != null)
               ListTile(
                 title: Text(level),
-                trailing: Text(
-                  '${p.stats[g.name][level]} ${[Game.math, Game.guess, Game.vocab].contains(g) ? 'benar' : 'detik'}',
+                subtitle: Text(
+                  '${p.stats[g.name][level]} ${g.byScore ? 'benar' : 'detik'}',
                 ),
               ),
         ],
@@ -635,15 +842,14 @@ class _HomeState extends State<Home> {
       'sound': 'Suara',
       'haptic': 'Getaran',
       'still': 'Kurangi animasi',
-      'assist': 'Koordinat Color Puzzle',
+      'assist': 'Pola dan koordinat Color Puzzle',
     }.entries)
       SwitchListTile(
         contentPadding: EdgeInsets.zero,
         title: Text(e.value),
         value: p.state[e.key],
         onChanged: (v) {
-          p.state[e.key] = v;
-          update();
+          update(p.setting(e.key, v));
         },
       ),
     const Text(
@@ -676,17 +882,19 @@ class _HomeState extends State<Home> {
         const SizedBox(width: 8),
       ],
     ),
-    body: Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 580),
-        child: ListView(
-          controller: scroll,
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 36),
-          children: [
-            if (p.error != null)
-              TextButton(onPressed: () => update(), child: Text(p.error!)),
-            ...[home, store, profile][page](),
-          ],
+    body: SafeArea(
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 780),
+          child: ListView(
+            controller: scroll,
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 36),
+            children: [
+              if (p.error != null)
+                TextButton(onPressed: () => update(), child: Text(p.error!)),
+              ...[home, store, profile][page](),
+            ],
+          ),
         ),
       ),
     ),
@@ -720,6 +928,7 @@ Future<bool> confirm(
     await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        scrollable: true,
         title: Text(title),
         content: Text(message),
         actions: [

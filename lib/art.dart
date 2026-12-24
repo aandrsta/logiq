@@ -19,6 +19,9 @@ const accents = [
   Color(0xffffa782),
   Color(0xff75d8ff),
   Color(0xffb7ef83),
+  Color(0xffffd876),
+  Color(0xff79eaff),
+  Color(0xffff91db),
 ];
 const heading = TextStyle(
   fontSize: 20,
@@ -63,11 +66,140 @@ class Box extends StatelessWidget {
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
+        enableFeedback: false,
         onTap: tap,
         child: Padding(padding: padding, child: child),
       ),
     ),
   );
+}
+
+class GameTile extends StatelessWidget {
+  final Game game;
+  final String description;
+  final bool saved;
+  final VoidCallback onTap;
+  const GameTile(
+    this.game,
+    this.description,
+    this.saved,
+    this.onTap, {
+    super.key,
+  });
+  @override
+  Widget build(BuildContext context) {
+    final c = accents[game.index];
+    return Semantics(
+      button: true,
+      child: Box(
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(11),
+              child: CustomPaint(
+                painter: _Island(c),
+                child: SizedBox(
+                  height: 80,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Positioned(
+                        top: 6,
+                        child: CustomPaint(
+                          size: const Size.square(52),
+                          painter: Pixel(game.name),
+                        ),
+                      ),
+                      Positioned(
+                        right: 5,
+                        top: 5,
+                        child: Icon(
+                          saved
+                              ? Icons.bookmark_rounded
+                              : Icons.play_circle_rounded,
+                          color: saved ? gold : c,
+                          size: 22,
+                          semanticLabel: saved ? 'Tersimpan' : 'Pilih level',
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(5, 8, 5, 3),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    game.title,
+                    style: heading.copyWith(fontSize: 16, letterSpacing: -.4),
+                  ),
+                  Text(
+                    saved ? 'Lanjutkan' : description,
+                    style: TextStyle(
+                      color: saved ? gold : c,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        padding: const EdgeInsets.all(7),
+        color: Color.lerp(panel, c, .045)!,
+        tap: onTap,
+      ),
+    );
+  }
+}
+
+class _Island extends CustomPainter {
+  final Color accent;
+  _Island(this.accent);
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()..isAntiAlias = false;
+    final w = size.width;
+    for (int y = 0; y < 80; y += 4) {
+      canvas.drawRect(
+        Rect.fromLTWH(0, y.toDouble(), w, 4),
+        p..color = Color.lerp(ink, accent, .09 + y / 215)!,
+      );
+    }
+    void block(double x, double y, double a, double b, Color c) => canvas
+        .drawRect(Rect.fromLTWH(x.roundToDouble(), y, a, b), p..color = c);
+    for (final x in [0.0, w - 26]) {
+      final y = x == 0 ? 36.0 : 50.0;
+      block(x, y, 32, 4, soft.withValues(alpha: .25));
+      block(x + 7, y - 4, 13, 4, soft.withValues(alpha: .25));
+    }
+    for (final (x, y) in [(w * .14, 17.0), (w * .77, 34.0), (w * .23, 51.0)]) {
+      block(x - 3, y, 8, 2, paper);
+      block(x, y - 3, 2, 8, paper);
+    }
+    for (int i = 0; i < 5; i++) {
+      block(
+        w / 2 - 36 + i * 6,
+        58 + i * 4,
+        72 - i * 12,
+        4,
+        i == 0
+            ? accent
+            : i == 1
+            ? Color.lerp(accent, ink, .4)!
+            : panel,
+      );
+    }
+    block(w / 2 - 20, 58, 40, 4, ink.withValues(alpha: .42));
+  }
+
+  @override
+  bool shouldRepaint(_Island old) => old.accent != accent;
 }
 
 class Portrait extends StatefulWidget {
@@ -178,7 +310,8 @@ class Pixel extends CustomPainter {
   final double t;
   Pixel(this.kind, [this.wear = const {}, this.t = 0]);
   @override
-  bool shouldRepaint(Pixel old) => true;
+  bool shouldRepaint(Pixel old) =>
+      old.kind != kind || old.t != t || wear.isNotEmpty || old.wear.isNotEmpty;
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()..isAntiAlias = false;
@@ -377,6 +510,36 @@ class Pixel extends CustomPainter {
     }
 
     switch (game) {
+      case Game.logic:
+        tile(7, 2, 10, 14, c);
+        tile(4, 5, 16, 8, c);
+        rect(8, 6, 2, 4, paper);
+        rect(10, 11, 4, 5, accents[4]);
+        tile(8, 16, 8, 4, soft);
+        rect(10, 20, 4, 2, mint);
+        shine(20, 3, paper);
+      case Game.differences:
+        tile(2, 5, 15, 10, c);
+        tile(5, 2, 9, 16, c);
+        rect(5, 6, 9, 8, panel);
+        rect(7, 5, 5, 10, panel);
+        shine(8, 8, paper);
+        for (int i = 0; i < 4; i++) {
+          tile(13 + i * 2, 14 + i * 2, 4, 3, gold);
+        }
+      case Game.memory:
+        for (int i = 0; i < 9; i++) {
+          tile(
+            2 + 7 * (i % 3),
+            2 + 7 * (i ~/ 3),
+            5,
+            5,
+            [0, 1, 4, 7].contains(i) ? c : soft,
+          );
+        }
+        rect(4, 4, 8, 1, ink);
+        rect(11, 4, 1, 15, ink);
+        shine(11, 18, gold);
       case Game.math:
         tile(4, 1, 16, 21, c);
         rect(6, 4, 12, 5, ink);

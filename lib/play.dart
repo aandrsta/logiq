@@ -1,9 +1,13 @@
+import 'dart:ui' show ViewFocusEvent, ViewFocusState;
 import 'dart:async';
+
+import 'package:flutter/gestures.dart' show DragStartBehavior;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import 'art.dart';
+import 'challenge_views.dart';
 import 'games.dart';
 import 'player.dart';
 
@@ -22,7 +26,11 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
   Game get game => s.game;
   final text = TextEditingController();
   final scroll = ScrollController();
-  late final Timer ticker;
+  Timer? ticker;
+  final seconds = ValueNotifier<int>(0);
+  bool busy = false, committed = false, saveFailed = false, exiting = false;
+  bool recordBest = false;
+  bool get running => mounted && !paused && !busy && !s.done && !exiting;
   bool paused = false, note = false, peek = false, reading = false;
   int selected = -1;
   String feedback = '';
@@ -32,65 +40,189 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
     super.initState();
     previous = p.earned.keys.toSet();
     WidgetsBinding.instance.addObserver(this);
-    ticker = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (paused || s.done) return;
-      setState(() {
-        d['elapsed']++;
-        if (s.failed) d['done'] = true;
-      });
-      if (s.done || s.elapsed % 5 == 0) save();
+    seconds.value = s.displaySeconds;
+    text.text = d['draft'] ?? '';
+    feedback = d['message'] ?? '';
+    note = d['note'] == true;
+    selected = d['selected'] ?? -1;
+    peek = d['peek'] == true;
+    reading = d['reading'] == true;
+    paused =
+        WidgetsBinding.instance.lifecycleState != null &&
+        WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed;
+    if (!paused) startClock();
+  }
+
+  void startClock() {
+    ticker?.cancel();
+    var last = 0;
+    ticker = Timer.periodic(const Duration(milliseconds: 100), (timer) {
+      if (!running) return;
+      final int ticks = (d['part'] ?? 0) + timer.tick - last;
+      last = timer.tick;
+      d['part'] = ticks % 10;
+      d['elapsed'] += ticks ~/ 10;
+      if (s.timed && s.remaining <= 0) {
+        d['elapsed'] = d['turn'] + 20;
+        d['part'] = s.turnPart;
+      }
+      seconds.value = s.displaySeconds;
+      if (s.failed) {
+        setState(() => d['done'] = true);
+        finish();
+      }
     });
+  }
+
+  void top() {
+    FocusManager.instance.primaryFocus?.unfocus();
+    if (scroll.hasClients) scroll.jumpTo(0);
+  }
+
+  void pause() {
+    if (!running) return;
+    ticker?.cancel();
+    top();
+    setState(() => paused = true);
+  }
+
+  void resume() {
+    if (!paused ||
+        busy ||
+        exiting ||
+        (WidgetsBinding.instance.lifecycleState != null &&
+            WidgetsBinding.instance.lifecycleState !=
+                AppLifecycleState.resumed)) {
+      return;
+    }
+    setState(() {
+      paused = false;
+      saveFailed = false;
+    });
+    startClock();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state != AppLifecycleState.resumed && !s.done && !paused) {
-      setState(() => paused = true);
-      save();
-    }
+    if (state != AppLifecycleState.resumed) pause();
+  }
+
+  @override
+  void didChangeViewFocus(ViewFocusEvent event) {
+    if (event.state == ViewFocusState.unfocused) pause();
   }
 
   @override
   void dispose() {
-    ticker.cancel();
+    ticker?.cancel();
     WidgetsBinding.instance.removeObserver(this);
-    if (!s.done) p.record(s);
+    p.discard(s);
+    seconds.dispose();
     text.dispose();
     scroll.dispose();
     super.dispose();
   }
 
-  Future<void> save() async {
-    final oldError = p.error;
-    await p.record(s);
-    if (mounted && (s.done || oldError != p.error)) setState(() {});
+  void leave([String? destination]) {
+    if (!mounted || exiting || busy) return;
+    exiting = true;
+    Navigator.pop(context, destination);
   }
 
-  void act(VoidCallback action) {
-    if (paused || s.done) return;
-    setState(action);
-    if (p.state['sound']) SystemSound.play(SystemSoundType.click);
-    if (p.state['haptic']) HapticFeedback.selectionClick();
-    save();
-    if (s.done) {
-      FocusScope.of(context).unfocus();
-      if (scroll.hasClients) scroll.jumpTo(0);
+  Future<void> store() async {
+    if (!paused || busy || exiting) return;
+    setState(() => busy = true);
+    d.addAll({
+      'selected': selected,
+      'peek': peek,
+      'draft': text.text,
+      'message': feedback,
+      'note': note,
+      'reading': reading,
+    });
+    final ok = await p.storeRound(s);
+    if (!mounted) return;
+    setState(() {
+      busy = false;
+      saveFailed = !ok;
+    });
+    if (ok) leave();
+  }
+
+  Future<void> end() async {
+    if (!paused || busy || exiting) return;
+    setState(() => busy = true);
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        scrollable: true,
+        title: const Text('Akhiri sesi?'),
+        content: const Text(
+          'Progres ronde ini akan hilang. Kamu tidak mendapat XP atau Gold.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Akhiri'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted) return;
+    setState(() => busy = false);
+    if (yes == true) {
+      p.discard(s);
+      leave();
     }
   }
 
-  Widget button(String title, VoidCallback tap) => Padding(
+  Future<void> finish() async {
+    if (busy || committed || !mounted) return;
+    ticker?.cancel();
+    top();
+    final int? best = p.stats[game.name]?[game.levels[s.level]];
+    recordBest = best == null || (s.isQuiz ? s.score > best : s.elapsed < best);
+    setState(() => busy = true);
+    final ok = await p.record(s);
+    if (mounted) {
+      setState(() {
+        busy = false;
+        committed = ok;
+      });
+    }
+  }
+
+  void act(VoidCallback action) {
+    if (!running) return;
+    setState(action);
+    if (p.state['sound']) SystemSound.play(SystemSoundType.click);
+    if (p.state['haptic']) HapticFeedback.selectionClick();
+    if (s.done) finish();
+  }
+
+  Widget button(String title, VoidCallback? tap) => Padding(
     padding: const EdgeInsets.only(top: 12),
     child: FilledButton(onPressed: tap, child: Text(title)),
   );
   Widget input(bool chain) {
     void send() {
       final word = text.text.toLowerCase().trim();
-      if (word.isEmpty) return;
+      if (word.isEmpty) {
+        if (running) setState(() => feedback = 'Ketik kata terlebih dahulu.');
+        return;
+      }
       act(() {
         if (chain) {
           feedback = s.connect(word, p.bank);
+          if (feedback.isEmpty) feedback = '✓ Tersambung';
+          seconds.value = s.displaySeconds;
         } else {
           s.answer(word);
+          feedback = 'Coba lagi · ${3 - d['tries']} kesempatan';
         }
         text.clear();
       });
@@ -99,23 +231,40 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        TextField(
-          controller: text,
-          autocorrect: false,
-          enableSuggestions: false,
-          maxLength: 32,
-          onSubmitted: (_) => send(),
-          decoration: InputDecoration(
-            labelText: chain ? 'Kata berikutnya' : 'Jawabanmu',
-            counterText: '',
+        Row(
+          children: [
+            Expanded(
+              child: TextField(
+                controller: text,
+                scrollPadding: const EdgeInsets.only(bottom: 100),
+                autocorrect: false,
+                enableSuggestions: false,
+                maxLength: 32,
+                onSubmitted: (_) => send(),
+                decoration: InputDecoration(
+                  labelText: chain ? 'Kata berikutnya' : 'Jawabanmu',
+                  counterText: '',
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            FilledButton(
+              onPressed: send,
+              style: FilledButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+              ),
+              child: const Text('Jawab'),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Semantics(
+          liveRegion: true,
+          child: Text(
+            feedback.isEmpty ? ' ' : feedback,
+            style: TextStyle(color: feedback.startsWith('✓') ? mint : gold),
           ),
         ),
-        button('Jawab', send),
-        if (feedback.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.all(8),
-            child: Text(feedback, style: const TextStyle(color: gold)),
-          ),
       ],
     );
   }
@@ -142,8 +291,29 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
             Text(
               q['q'],
               textAlign: TextAlign.center,
-              style: heading.copyWith(fontSize: guess ? 20 : 32),
+              style: heading.copyWith(
+                fontSize: game == Game.logic
+                    ? 17
+                    : guess
+                    ? 19
+                    : 30,
+                height: 1.35,
+              ),
+              locale: game == Game.vocab && s.level >= 3
+                  ? const Locale('ja')
+                  : null,
             ),
+            if (game == Game.logic && !show)
+              TextButton.icon(
+                onPressed: q['revealed'] == true
+                    ? null
+                    : () => act(() => q['revealed'] = true),
+                icon: const Icon(Icons.lightbulb_outline),
+                label: Text(
+                  q['revealed'] == true ? q['hint'] : 'Lihat petunjuk',
+                  style: const TextStyle(color: gold),
+                ),
+              ),
             if (guess) ...[
               const SizedBox(height: 16),
               Text(
@@ -184,6 +354,8 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
           'Selanjutnya',
           () => act(() {
             reading = false;
+            feedback = '';
+            top();
             s.next();
           }),
         ),
@@ -209,7 +381,10 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
                   ),
                 ],
               ),
-              tap: () => act(() => s.answer(v)),
+              tap: () => act(() {
+                s.answer(v);
+                top();
+              }),
             ),
           ),
     ];
@@ -230,11 +405,6 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
               'Awali dengan ${word[word.length - 1].toUpperCase()}',
               style: heading.copyWith(color: mint),
             ),
-            if (s.timed)
-              Text(
-                '${s.remaining} detik',
-                style: heading.copyWith(color: gold),
-              ),
           ],
         ),
       ),
@@ -280,9 +450,11 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
     }
 
     return [
-      Row(
+      Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          Expanded(child: Text('${d['moves']} langkah', style: label)),
+          Text('${d['moves']} langkah', style: label),
           TextButton.icon(
             onPressed: () => setState(() {
               peek = !peek;
@@ -301,6 +473,7 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
           final coord = '${'ABCDE'[v ~/ n]}${v % n + 1}';
           return Semantics(
             label: 'Ubin $coord ${lock ? 'terkunci' : ''}',
+            selected: selected == i,
             button: !lock,
             child: GestureDetector(
               onTap: peek || lock
@@ -324,20 +497,31 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
                   ),
                 ),
                 alignment: Alignment.center,
-                child: lock
-                    ? const Icon(
-                        Icons.lock_rounded,
-                        color: Colors.black54,
-                        size: 18,
-                      )
-                    : p.state['assist']
-                    ? Text(
-                        coord,
-                        style: TextStyle(
+                child: FittedBox(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (lock || selected == i)
+                        Icon(
+                          lock ? Icons.lock_rounded : Icons.check_circle,
                           color: color(v).computeLuminance() > .4 ? ink : paper,
+                          size: 18,
                         ),
-                      )
-                    : null,
+                      if (p.state['assist'])
+                        Text(
+                          '$coord\n${'•' * (v % n + 1)}',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            height: 1.1,
+                            fontWeight: FontWeight.bold,
+                            color: color(v).computeLuminance() > .4
+                                ? ink
+                                : paper,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
               ),
             ),
           );
@@ -345,18 +529,36 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
       ),
       SwitchListTile(
         contentPadding: EdgeInsets.zero,
-        title: const Text('Bantuan koordinat'),
+        title: const Text('Pola dan koordinat'),
+        subtitle: const Text('Huruf untuk baris, titik untuk kolom.'),
         value: p.state['assist'],
         onChanged: (v) {
-          setState(() => p.state['assist'] = v);
-          p.save();
+          p.setting('assist', v);
+          setState(() {});
         },
       ),
       Text(game.help, style: const TextStyle(color: soft)),
     ];
   }
 
-  void move(int delta) => act(() => s.move(delta));
+  Offset drag = Offset.zero;
+  bool zoomMaze = false;
+  void resetDrag(DragStartDetails e) => drag = Offset.zero;
+  void trackDrag(DragUpdateDetails e) => drag += e.delta;
+  void finishDrag(DragEndDetails e) {
+    if (drag.distance < 8) return;
+    move(
+      drag.dx.abs() > drag.dy.abs()
+          ? (drag.dx < 0 ? -1 : 1)
+          : (drag.dy < 0 ? -s.size : s.size),
+    );
+  }
+
+  void move(int delta) => act(() {
+    final at = s.index;
+    s.move(delta);
+    feedback = s.index == at ? 'Ada dinding. Pilih arah lain.' : '';
+  });
   List<Widget> labyrinth() {
     final n = s.size;
     Widget arrow(int delta, IconData icon, String title) =>
@@ -370,34 +572,59 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
       Text('${d['moves']} LANGKAH   ·   IDEAL ${d['best']}', style: label),
       const SizedBox(height: 16),
       GestureDetector(
-        onHorizontalDragEnd: (e) => move((e.primaryVelocity ?? 0) < 0 ? -1 : 1),
-        onVerticalDragEnd: (e) => move((e.primaryVelocity ?? 0) < 0 ? -n : n),
-        child: ColoredBox(
-          color: panel,
-          child: grid((i) {
-            final int mask = s.tiles[i];
-            BorderSide wall(int v) => mask & v == 0
-                ? const BorderSide(color: soft, width: 1)
-                : BorderSide.none;
-            return Container(
-              decoration: BoxDecoration(
-                border: Border(
-                  top: wall(8),
-                  left: wall(4),
-                  bottom: wall(2),
-                  right: wall(1),
-                ),
-              ),
-              child: i == s.index
-                  ? CustomPaint(painter: Pixel('avatar', p.wear))
-                  : i == n * n - 1
-                  ? const FittedBox(child: Icon(Icons.flag, color: gold))
-                  : null,
-            );
-          }),
+        behavior: HitTestBehavior.opaque,
+        dragStartBehavior: DragStartBehavior.down,
+        onHorizontalDragStart: zoomMaze ? null : resetDrag,
+        onVerticalDragStart: zoomMaze ? null : resetDrag,
+        onHorizontalDragUpdate: zoomMaze ? null : trackDrag,
+        onVerticalDragUpdate: zoomMaze ? null : trackDrag,
+        onHorizontalDragEnd: zoomMaze ? null : finishDrag,
+        onVerticalDragEnd: zoomMaze ? null : finishDrag,
+        child: IgnorePointer(
+          ignoring: !zoomMaze,
+          child: InteractiveViewer(
+            key: ValueKey(zoomMaze),
+            panEnabled: zoomMaze,
+            scaleEnabled: zoomMaze,
+            maxScale: 4,
+            child: ColoredBox(
+              color: panel,
+              child: grid((i) {
+                final int mask = s.tiles[i];
+                BorderSide wall(int v) => mask & v == 0
+                    ? const BorderSide(color: soft, width: 1)
+                    : BorderSide.none;
+                return Container(
+                  decoration: BoxDecoration(
+                    border: Border(
+                      top: wall(8),
+                      left: wall(4),
+                      bottom: wall(2),
+                      right: wall(1),
+                    ),
+                  ),
+                  child: i == s.index
+                      ? CustomPaint(painter: Pixel('avatar', p.wear))
+                      : i == n * n - 1
+                      ? const FittedBox(child: Icon(Icons.flag, color: gold))
+                      : null,
+                );
+              }),
+            ),
+          ),
         ),
       ),
-      const SizedBox(height: 12),
+      Semantics(
+        liveRegion: true,
+        child: Text(
+          feedback.isEmpty
+              ? (zoomMaze
+                    ? 'Gunakan panah saat zoom.'
+                    : 'Geser satu petak atau tekan panah.')
+              : feedback,
+          style: TextStyle(color: feedback.isEmpty ? soft : gold),
+        ),
+      ),
       Center(child: arrow(-n, Icons.arrow_upward, 'Atas')),
       Row(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -407,10 +634,21 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
           arrow(1, Icons.arrow_forward, 'Kanan'),
         ],
       ),
+      TextButton.icon(
+        onPressed: () => setState(() => zoomMaze = !zoomMaze),
+        icon: const Icon(Icons.zoom_in),
+        label: Text(zoomMaze ? 'Tutup zoom' : 'Mode zoom'),
+      ),
     ];
   }
 
   List<Widget> sudoku() {
+    final editable = selected >= 0 && d['base'][selected] == '0';
+    final conflicts = {
+      for (int i = 0; i < 81; i++)
+        if (clash(s.tiles, i)) i,
+    };
+    final List undo = d['undo'];
     return [
       InteractiveViewer(
         maxScale: 3,
@@ -422,53 +660,91 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
             width: major ? 1.3 : .4,
             color: major ? soft : const Color(0xff50577a),
           );
-          return GestureDetector(
-            onTap: () => setState(() => selected = i),
-            child: Container(
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: selected == i
-                    ? const Color(0xff4c587b)
-                    : selected >= 0 && v != 0 && s.tiles[selected] == v
-                    ? const Color(0xff35496a)
-                    : panel,
-                border: Border(
-                  top: edge(i ~/ 9 % 3 == 0),
-                  left: edge(i % 3 == 0),
-                  right: edge(i % 9 == 8),
-                  bottom: edge(i >= 72),
+          return Semantics(
+            button: true,
+            selected: selected == i,
+            label:
+                'Baris ${i ~/ 9 + 1}, kolom ${i % 9 + 1}, ${v == 0 ? 'kosong' : v}${fixed ? ', terkunci' : ''}${conflicts.contains(i) ? ', konflik' : ''}',
+            child: GestureDetector(
+              onTap: () => setState(() => selected = i),
+              child: Container(
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: conflicts.contains(i)
+                      ? (selected == i
+                            ? const Color(0xffb13854)
+                            : const Color(0xff702542))
+                      : selected == i
+                      ? const Color(0xff315f70)
+                      : selected >= 0 && v != 0 && s.tiles[selected] == v
+                      ? const Color(0xff35496a)
+                      : panel,
+                  border: Border(
+                    top: edge(i ~/ 9 % 3 == 0),
+                    left: edge(i % 3 == 0),
+                    right: edge(i % 9 == 8),
+                    bottom: edge(i >= 72),
+                  ),
                 ),
-              ),
-              child: FittedBox(
-                child: v != 0
-                    ? Text(
-                        '$v',
-                        style: heading.copyWith(
-                          color: clash(s.tiles, i)
-                              ? Colors.redAccent
-                              : fixed
-                              ? paper
-                              : mint,
+                child: FittedBox(
+                  child: v != 0
+                      ? Text(
+                          '$v',
+                          style: heading.copyWith(
+                            decoration: conflicts.contains(i)
+                                ? TextDecoration.underline
+                                : null,
+                            color: conflicts.contains(i)
+                                ? paper
+                                : fixed
+                                ? paper
+                                : mint,
+                          ),
+                        )
+                      : Text(
+                          [
+                            for (int j = 1; j <= 9; j++)
+                              '${notes & (1 << j) != 0 ? j : " "}${j % 3 == 0 && j < 9 ? "\n" : ""}',
+                          ].join(),
+                          style: const TextStyle(
+                            fontFamily: 'monospace',
+                            fontSize: 9,
+                            height: 1,
+                            color: gold,
+                          ),
                         ),
-                      )
-                    : Text(
-                        [
-                          for (int j = 1; j <= 9; j++)
-                            '${notes & (1 << j) != 0 ? j : " "}${j % 3 == 0 && j < 9 ? "\n" : ""}',
-                        ].join(),
-                        style: const TextStyle(
-                          fontFamily: 'monospace',
-                          fontSize: 9,
-                          height: 1,
-                          color: gold,
-                        ),
-                      ),
+                ),
               ),
             ),
           );
         }),
       ),
-      const SizedBox(height: 12),
+      const SizedBox(height: 8),
+      Stack(
+        children: [
+          const Visibility(
+            visible: false,
+            maintainSize: true,
+            maintainAnimation: true,
+            maintainState: true,
+            child: Text('⚠ Angka ganda. Ubah atau urungkan.'),
+          ),
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              conflicts.isNotEmpty
+                  ? '⚠ Angka ganda. Ubah atau urungkan.'
+                  : !editable
+                  ? 'Pilih sel kosong. Angka putih terkunci.'
+                  : note
+                  ? 'Catatan aktif · Tandai kandidat.'
+                  : 'Baris ${selected ~/ 9 + 1}  ·  Kolom ${selected % 9 + 1}',
+              style: TextStyle(color: conflicts.isNotEmpty ? gold : soft),
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: 8),
       Wrap(
         alignment: WrapAlignment.center,
         spacing: 6,
@@ -479,7 +755,9 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
               width: 52,
               child: FilledButton.tonal(
                 style: FilledButton.styleFrom(padding: EdgeInsets.zero),
-                onPressed: () => act(() => s.digit(selected, i, note)),
+                onPressed: editable && (!note || s.tiles[selected] == 0)
+                    ? () => act(() => s.digit(selected, i, note))
+                    : null,
                 child: Text('$i', style: heading),
               ),
             ),
@@ -495,12 +773,19 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
           ),
           IconButton(
             tooltip: 'Hapus',
-            onPressed: () => act(() => s.digit(selected, 0, false)),
+            onPressed: editable
+                ? () => act(() => s.digit(selected, 0, false))
+                : null,
             icon: const Icon(Icons.backspace_outlined),
           ),
           IconButton(
             tooltip: 'Urungkan',
-            onPressed: () => act(s.back),
+            onPressed: undo.isEmpty
+                ? null
+                : () => act(() {
+                    selected = undo.last[0];
+                    s.back();
+                  }),
             icon: const Icon(Icons.undo),
           ),
         ],
@@ -511,6 +796,16 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
 
   List<Widget> result() {
     final (xp, goldAmount) = s.reward;
+    if (!committed) {
+      return [
+        if (busy)
+          const LinearProgressIndicator()
+        else ...[
+          const Text('Hasil belum tersimpan. Periksa ruang penyimpanan.'),
+          button('Coba lagi', finish),
+        ],
+      ];
+    }
     return [
       Icon(
         s.failed ? Icons.timer_off : Icons.emoji_events,
@@ -519,7 +814,11 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
       ),
       Center(
         child: Text(
-          s.failed ? 'Waktu habis' : 'Sesi selesai!',
+          s.failed
+              ? game == Game.memory
+                    ? 'Kesempatan habis'
+                    : 'Waktu habis'
+              : 'Sesi selesai!',
           style: heading.copyWith(fontSize: 28),
         ),
       ),
@@ -537,6 +836,21 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
             ),
             if (game == Game.color || game == Game.maze)
               Text('${d['moves']} langkah'),
+            if (game == Game.logic)
+              Text(
+                '${s.questions.where((q) => q['revealed'] == true).length} petunjuk dipakai',
+              ),
+            if (game == Game.memory) Text('${s.score} dari 5 pola selesai'),
+            if (game == Game.differences)
+              Text('${s.progress} · ${3 - d['hints']} petunjuk dipakai'),
+            if (s.failed)
+              Text(
+                game == Game.memory
+                    ? 'Tiga kesalahan pada ronde ${s.index + 1}. Coba lagi dari pola pertama.'
+                    : 'Batas 20 detik per kata terlewati. Tidak ada hadiah.',
+              )
+            else if (recordBest)
+              const Text('★ Rekor baru', style: TextStyle(color: mint)),
             if (!s.failed)
               Text(
                 '+$xp XP    +$goldAmount Gold',
@@ -549,15 +863,18 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
           ],
         ),
       ),
-      button('Main lagi', () => Navigator.pop(context, 'again')),
-      TextButton(
-        onPressed: () => Navigator.pop(context, 'shop'),
-        child: const Text('Ke toko'),
-      ),
-      TextButton(
-        onPressed: () => Navigator.pop(context),
-        child: const Text('Beranda'),
-      ),
+      if (game == Game.logic) ...[
+        const SizedBox(height: 16),
+        Text(
+          'Soal terakhir · ${s.current['a']}',
+          style: const TextStyle(fontWeight: FontWeight.bold, color: mint),
+        ),
+        Text(s.current['example']),
+      ],
+      button('Main lagi', () => leave('again')),
+      const SizedBox(height: 10),
+      OutlinedButton(onPressed: leave, child: const Text('Beranda')),
+      TextButton(onPressed: () => leave('shop'), child: const Text('Ke toko')),
       if (s.isQuiz) ...[
         const Text('Pembahasan', style: heading),
         for (final q in s.questions)
@@ -580,65 +897,114 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
     ];
   }
 
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: Text(game.title, style: heading),
-      actions: [
-        if (!s.done) ...[
-          Text(
-            '${s.elapsed ~/ 60}:${(s.elapsed % 60).toString().padLeft(2, '0')}',
-          ),
-          IconButton(
-            tooltip: 'Jeda',
-            onPressed: () {
-              setState(() => paused = !paused);
-              save();
-            },
-            icon: Icon(paused ? Icons.play_arrow : Icons.pause),
-          ),
-        ],
-      ],
+  Widget clock() => ValueListenableBuilder<int>(
+    valueListenable: seconds,
+    builder: (_, v, child) => Text(
+      s.timed
+          ? '$v detik'
+          : '${v ~/ 60}:${(v % 60).toString().padLeft(2, '0')}',
+      style: heading.copyWith(fontSize: 16, color: s.timed ? gold : soft),
     ),
-    body: Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 500),
-        child: ListView(
-          controller: scroll,
-          padding: const EdgeInsets.all(18),
-          children: [
-            if (p.error != null)
-              TextButton(
-                onPressed: () async {
-                  await p.save();
-                  if (mounted) setState(() {});
-                },
-                child: Text(p.error!),
-              ),
-            Text(
-              game.levels[s.level].toUpperCase(),
-              style: label.copyWith(color: accents[game.index]),
+  );
+  List<Widget> pausePanel() => [
+    const Icon(Icons.pause_circle_filled, size: 60, color: mint),
+    const Center(child: Text('Permainan dijeda', style: heading)),
+    const SizedBox(height: 12),
+    Center(child: Text(s.progress, textAlign: TextAlign.center)),
+    if (saveFailed)
+      const Text(
+        'Gagal menyimpan. Ronde masih di sini.',
+        style: TextStyle(color: gold),
+      ),
+    button('Lanjutkan', busy ? null : resume),
+    const SizedBox(height: 10),
+    OutlinedButton.icon(
+      onPressed: busy ? null : store,
+      icon: const Icon(Icons.save_outlined),
+      label: Text(saveFailed ? 'Coba lagi' : 'Simpan & keluar'),
+    ),
+    TextButton(
+      onPressed: busy ? null : end,
+      child: const Text(
+        'Akhiri sesi',
+        style: TextStyle(color: Color(0xffff9daf)),
+      ),
+    ),
+    const Divider(),
+    const Text(
+      'Hanya “Simpan & keluar” yang menyimpan ronde setelah aplikasi ditutup.',
+      style: TextStyle(color: soft),
+    ),
+    const SizedBox(height: 12),
+    Text(game.help),
+  ];
+  @override
+  Widget build(BuildContext context) => PopScope<String>(
+    canPop: s.done && committed,
+    onPopInvokedWithResult: (didPop, result) {
+      if (!didPop) pause();
+    },
+    child: Scaffold(
+      appBar: AppBar(
+        leading: IconButton(
+          tooltip: 'Kembali',
+          icon: const Icon(Icons.arrow_back),
+          onPressed: s.done ? (committed ? leave : null) : pause,
+        ),
+        title: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(game.title, style: heading),
+        ),
+        actions: [
+          if (!s.done) ...[
+            clock(),
+            IconButton(
+              tooltip: 'Jeda',
+              onPressed: paused ? null : pause,
+              icon: const Icon(Icons.pause),
             ),
-            const SizedBox(height: 14),
-            if (s.done)
-              ...result()
-            else if (paused) ...[
-              const Text('Permainan dijeda', style: heading),
-              Text(game.help),
-              button('Lanjutkan', () => setState(() => paused = false)),
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text('Simpan & keluar'),
-              ),
-            ] else
-              ...switch (game) {
-                Game.color => colors(),
-                Game.sudoku => sudoku(),
-                Game.maze => labyrinth(),
-                Game.chain => chain(),
-                _ => quiz(),
-              },
           ],
+        ],
+      ),
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: game == Game.differences
+                  ? 950
+                  : (game == Game.maze || game == Game.memory)
+                  ? (MediaQuery.sizeOf(context).height - 285).clamp(
+                      288.0,
+                      500.0,
+                    )
+                  : 500,
+            ),
+            child: ListView(
+              controller: scroll,
+              padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
+              children: [
+                Text(
+                  game.levels[s.level].toUpperCase(),
+                  style: label.copyWith(color: accents[game.index]),
+                ),
+                const SizedBox(height: 10),
+                if (s.done)
+                  ...result()
+                else if (paused)
+                  ...pausePanel()
+                else
+                  ...switch (game) {
+                    Game.differences => [ScenePair(s, act)],
+                    Game.memory => [MemoryBoard(s, act, () => running)],
+                    Game.color => colors(),
+                    Game.sudoku => sudoku(),
+                    Game.maze => labyrinth(),
+                    Game.chain => chain(),
+                    _ => quiz(),
+                  },
+              ],
+            ),
+          ),
         ),
       ),
     ),
