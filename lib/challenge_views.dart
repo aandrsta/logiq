@@ -247,7 +247,8 @@ class _ScenePairState extends State<ScenePair> {
                       ? null
                       : () => widget.act(() {
                           s.hint();
-                          message = 'Periksa lingkaran emas.';
+                          transform.value = Matrix4.identity();
+                          message = 'Bandingkan area emas di kedua gambar.';
                         }),
                   icon: const Icon(Icons.lightbulb_outline),
                   label: Text('Petunjuk · ${s.data['hints']}'),

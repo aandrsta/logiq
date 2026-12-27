@@ -1,6 +1,8 @@
 import 'dart:math';
 
 import 'challenges.dart';
+import 'circuits.dart';
+import 'crossword.dart';
 import 'riddles.dart';
 
 typedef Data = Map<String, dynamic>;
@@ -52,8 +54,37 @@ enum Game {
     'Ingat Pola',
     'Visual',
     'Ulangi 5 pola sesuai urutan. Tiga kesalahan dalam satu ronde mengakhiri sesi.',
+  ),
+  lights(
+    'Lampu Logika',
+    'Logika',
+    'Padamkan semua lampu. Ketuk ubin untuk membalik lampu itu dan tetangga tepat di atas, bawah, kiri dan kanan. Minimalkan langkah. Jika seri, waktu tercepat menang.',
+  ),
+  crossword(
+    'Susun Kata',
+    'Bahasa',
+    'Ketuk kata di papan lalu susun huruf sesuai petunjuk. Ketuk lagi di persimpangan untuk berganti arah. Jawaban benar terkunci. Berganti kata menghapus isian sementara.',
+  ),
+  signal(
+    'Jalur Sinyal',
+    'Logika',
+    'Hubungkan sumber petir ke semua penerima berbentuk cincin. Ketuk ubin mana pun untuk memutarnya 90° searah jarum jam. Jalur berarus menyala.',
   );
 
+  static const catalog = [
+    math,
+    lights,
+    crossword,
+    signal,
+    maze,
+    differences,
+    guess,
+    chain,
+    sudoku,
+    vocab,
+    logic,
+    memory,
+  ];
   const Game(this.title, this.category, this.help);
   final String title, category, help;
   List<String> get levels => switch (this) {
@@ -73,11 +104,15 @@ class Bank {
   final List<List<String>> words, clues;
   final Set<String> dictionary;
   final Map<String, List<String>> byLetter = {};
+  final recent = <int, List<String>>{};
   Bank(List<String> files)
     : boards = lines(files[0]),
       words = lines(files[1]).map((e) => e.split('|')).toList(),
       clues = lines(files[2]).map((e) => e.split(':')).toList(),
-      dictionary = lines(files[3]).toSet() {
+      dictionary = lines(files[3])
+          .map((w) => w.trim().toLowerCase())
+          .where((w) => w.isNotEmpty)
+          .toSet() {
     for (final word in dictionary) {
       (byLetter[word[0]] ??= []).add(word);
     }
@@ -94,19 +129,22 @@ class Bank {
       (byLetter[word[word.length - 1]] ?? []).any((s) => !used.contains(s));
   List<Data> quiz(Game game, int level, Random r) {
     if (game == Game.guess) {
+      final history = recent.putIfAbsent(level, () => []);
       final pool =
           clues
-              .where(
-                (p) => switch (level) {
-                  0 => p[0].length <= 4,
-                  1 => p[0].length <= 6 && p[0].length >= 5,
-                  _ => p[0].length >= 7,
-                },
-              )
+              .where((p) => p[2] == '$level' && !history.contains(p[0]))
               .toList()
             ..shuffle(r);
+      final selected = pool.take(5).toList();
+      history.addAll(selected.map((p) => p.first));
+      if (history.length > 25) history.removeRange(0, history.length - 25);
       return [
-        for (final p in pool.take(5)) {'q': p[1], 'a': p.first},
+        for (final p in selected)
+          {
+            'q': p[1],
+            'a': p.first,
+            if (p.length > 3) 'alternatives': p.skip(3).toList(),
+          },
       ];
     }
     if (game == Game.vocab) {
@@ -243,6 +281,11 @@ class Round {
   int get size => data['size'];
   bool get isQuiz => data.containsKey('quiz');
   String get progress => switch (game) {
+    Game.lights =>
+      "${data['moves']} langkah · ${tiles.where((e) => e == 1).length} nyala",
+    Game.signal =>
+      '${receivers.where(lit.contains).length}/${receivers.length} penerima',
+    Game.crossword => '$score/${entries.length} kata',
     Game.differences => '$score dari ${3 * perScene} perbedaan',
     Game.memory =>
       'Ronde ${index + 1} dari 5 · ${partial.length}/${sequence.length} petak',
@@ -254,6 +297,11 @@ class Round {
       '${tiles.indexed.where((e) => e.$1 == e.$2).length} dari ${tiles.length} ubin tepat',
     _ => 'Soal ${index + 1} dari ${questions.length} · $score benar',
   };
+  int get metric => game == Game.lights
+      ? data['moves']
+      : isQuiz
+      ? score
+      : elapsed;
   int get score => data['score'];
   int get index => data['index'];
   List get tiles => data['tiles'];
@@ -297,6 +345,11 @@ class Round {
         return false;
       }
       switch (expected) {
+        case Game.lights:
+        case Game.signal:
+          return s.validCircuit;
+        case Game.crossword:
+          return s.validCrossword;
         case Game.memory:
           return s.validPattern;
         case Game.differences:
@@ -324,7 +377,16 @@ class Round {
                     (q['reading'] ?? '') is String &&
                     (q['example'] ?? '') is String &&
                     (expected == Game.guess
-                        ? q['a'].length >= 2
+                        ? q['a'].length >= 2 &&
+                              (q['letter'] == null ||
+                                  q['letter'] is int &&
+                                      q['letter'] >= 0 &&
+                                      q['letter'] < q['a'].length) &&
+                              (q['alternatives'] == null ||
+                                  q['alternatives'] is List &&
+                                      q['alternatives'].every(
+                                        (a) => a is String,
+                                      ))
                         : q['options'] is List &&
                               q['options'].length == 4 &&
                               q['options'].toSet().length == 4 &&
@@ -335,6 +397,14 @@ class Round {
           return snapshot['used'] is List &&
               snapshot['used'].isNotEmpty &&
               snapshot['used'].every((w) => w is String && w.isNotEmpty) &&
+              (snapshot['starts'] == null ||
+                  snapshot['starts'] is List &&
+                      snapshot['starts'].isNotEmpty &&
+                      snapshot['starts'].first == 0 &&
+                      snapshot['starts'].every(
+                        (i) =>
+                            i is int && i >= 0 && i < snapshot['used'].length,
+                      )) &&
               s.score < 10 &&
               snapshot['turn'] is int &&
               snapshot['turn'] >= 0 &&
@@ -416,6 +486,12 @@ class Round {
     });
     final d = s.data;
     switch (game) {
+      case Game.lights:
+        setupLights(s, r);
+      case Game.signal:
+        setupSignal(s, r);
+      case Game.crossword:
+        setupCrossword(s, r);
       case Game.logic:
         d['quiz'] = logicQuiz(level, r);
       case Game.memory:
@@ -443,17 +519,39 @@ class Round {
         d['undo'] = [];
       case Game.chain:
         d['used'] = [bank.start(r, [])];
+        d['starts'] = <int>[0];
     }
     return s;
+  }
+
+  String get mask {
+    final String word = current['a'];
+    return [
+      for (int i = 0; i < word.length; i++)
+        if (data['feedback'] != null ||
+            (level == 0 && i == 0) ||
+            current['letter'] == i)
+          word[i].toUpperCase()
+        else
+          '_',
+    ].join(' ');
+  }
+
+  void revealLetter() {
+    if (done || data['feedback'] != null || current['letter'] != null) return;
+    final String word = current['a'];
+    current['letter'] = word.length - 1;
   }
 
   void answer(String value) {
     if (done || data['feedback'] != null) return;
     final right =
-        value.trim().toLowerCase() == current['a'].toString().toLowerCase();
+        value.trim().toLowerCase() == current['a'].toString().toLowerCase() ||
+        current['alternatives']?.contains(value.trim().toLowerCase()) == true;
     data['tries']++;
     if (game == Game.guess && !right && data['tries'] < 3) return;
     if (right) data['score']++;
+    current['correct'] = right;
     current['given'] = value;
     data['feedback'] = right;
     if (index == questions.length - 1) data['done'] = true;
@@ -512,6 +610,7 @@ class Round {
   }
 
   String connect(String word, Bank bank) {
+    word = word.trim().toLowerCase();
     final List used = data['used'];
     final String prev = used.last;
     if (done || failed) return 'Waktu habis';
@@ -519,15 +618,18 @@ class Round {
       return 'Awali dengan ${prev[prev.length - 1].toUpperCase()}';
     }
     if (used.contains(word)) return 'Kata sudah dipakai';
-    if (!bank.dictionary.contains(word)) return 'Belum ada di kamus lokal';
+    if (!bank.dictionary.contains(word)) {
+      return 'Kata ini belum ada di kamus Logiq';
+    }
     used.add(word);
     data['turn'] = elapsed;
     data['turnPart'] = part;
     data['score']++;
     data['done'] = score == 10;
     if (!done && !bank.canContinue(word, used)) {
+      (data['starts'] ??= <int>[0]).add(used.length);
       used.add(bank.start(Random(data['id'] + score), used));
-      return 'Jalur buntu, lanjut dengan kata baru';
+      return 'Tidak ada sambungan tersisa. Kata awal baru diberikan, skor tetap.';
     }
     return '';
   }
@@ -538,7 +640,12 @@ class Round {
       Game.math || Game.vocab => 5 + score,
       Game.logic => 5 + score * 2 + level * 2,
       Game.differences => 15 + level * 5,
-      Game.guess => 5 + score * 2,
+      Game.guess =>
+        5 +
+            score * 2 -
+            questions
+                .where((q) => q['correct'] == true && q['letter'] != null)
+                .length,
       Game.chain => 15,
       Game.sudoku => 20 + level * 10,
       _ => 10 + level * 5,

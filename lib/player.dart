@@ -27,12 +27,15 @@ const badges = {
   'Langkah Pertama': 'Selesaikan satu sesi',
   'Sempurna': 'Jawab semua soal kuis dengan benar',
   'Poliglot': 'Selesaikan Vocab Inggris dan Jepang',
-  'Penjelajah': 'Selesaikan semua 10 game',
+  'Penjelajah': 'Selesaikan 12 game di katalog',
   'Kolektor': 'Miliki 3 kosmetik',
   'Navigator': 'Selesaikan labirin lewat rute terpendek',
   'Tekun': 'Selesaikan 25 sesi',
   'Detektif': 'Jawab 5 teka-teki logika dengan benar',
   'Mata jeli': 'Temukan seluruh perbedaan',
+  'Hemat energi': 'Padamkan semua lampu',
+  'Ahli silang': 'Tuntaskan Susun Kata',
+  'Terhubung': 'Sambungkan semua penerima',
   'Daya ingat': 'Tuntaskan 5 ronde Ingat Pola',
 };
 Future<Bank> loadBank() async => Bank(
@@ -85,6 +88,15 @@ class Player extends ChangeNotifier {
       return result;
     }
 
+    final history = state['recent'];
+    if (history is Map) {
+      for (int i = 0; i < 3; i++) {
+        final values = history['$i'];
+        if (values is List) {
+          bank.recent[i] = values.whereType<String>().take(25).toList();
+        }
+      }
+    }
     state['legacy'] = valid(old ? state['active'] : state['legacy']);
     state['active'] = old ? <String, dynamic>{} : valid(state['active']);
     state['version'] = 2;
@@ -197,14 +209,25 @@ class Player extends ChangeNotifier {
       return false;
     }
     final key = s.game.name;
-    if (active.containsKey(key)) {
+    if (active.containsKey(key) || s.game == Game.guess) {
       await _commit({
         'active': {...active}..remove(key),
+        if (s.game == Game.guess)
+          'recent': {
+            for (final e in bank.recent.entries) '${e.key}': [...e.value],
+          },
       });
     }
     _started[s] = true;
     _live[s.game] = s;
     return true;
+  });
+
+  Future<bool> removeColorSave() => _serial(() async {
+    if (!active.containsKey('color')) return false;
+    return _commit({
+      'active': {...active}..remove('color'),
+    });
   });
 
   void discard(Round s) {
@@ -261,15 +284,17 @@ class Player extends ChangeNotifier {
     final Data stat = stats[key] ??= <String, dynamic>{'count': 0};
     stat['count']++;
     if (round.game == Game.vocab) state[round.level < 3 ? 'en' : 'jp'] = true;
-    final metric = round.isQuiz ? round.score : round.elapsed;
-    final String mode = round.game.levels[round.level];
-    final int? best = stat[mode];
-    if (best == null || (round.isQuiz ? metric > best : metric < best)) {
-      stat[mode] = metric;
+    final mode = round.game.levels[round.level];
+    if (isBest(round)) {
+      stat[mode] = round.metric;
+      if (round.game == Game.lights) stat['time$mode'] = round.elapsed;
     }
     unlock('Langkah Pertama', true);
     unlock('Poliglot', state['en'] == true && state['jp'] == true);
-    unlock('Penjelajah', stats.length == Game.values.length);
+    unlock('Penjelajah', Game.catalog.every((g) => stats.containsKey(g.name)));
+    unlock('Hemat energi', round.game == Game.lights);
+    unlock('Ahli silang', round.game == Game.crossword);
+    unlock('Terhubung', round.game == Game.signal);
     unlock('Sempurna', round.isQuiz && round.score == round.questions.length);
     unlock('Detektif', round.game == Game.logic && round.score == 5);
     unlock('Mata jeli', round.game == Game.differences);
@@ -285,6 +310,24 @@ class Player extends ChangeNotifier {
       'xp': xp,
       'info': '$key/$mode',
     };
+  }
+
+  bool isBest(Round s) {
+    final mode = s.game.levels[s.level], stat = stats[s.game.name];
+    final int? best = stat?[mode];
+    if (best == null) return true;
+    if (s.game == Game.lights && s.metric == best) {
+      return s.elapsed < stat['time$mode'];
+    }
+    return s.isQuiz ? s.metric > best : s.metric < best;
+  }
+
+  String recordText(Game g, String mode) {
+    final stat = stats[g.name];
+    if (g == Game.lights) {
+      return '${stat[mode]} langkah · ${stat['time$mode']} detik';
+    }
+    return '${stat[mode]} ${g == Game.guess || g == Game.logic || g == Game.math || g == Game.vocab ? 'benar' : 'detik'}';
   }
 
   void unlock(String name, bool yes) {

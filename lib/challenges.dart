@@ -66,7 +66,11 @@ extension Memory on Round {
 
 void setupScenes(Round s, Random random) {
   s.data.addAll({
-    'scenes': List.generate(3, (i) => 3 * s.level + i)..shuffle(random),
+    'scenes': (List.generate(
+      9,
+      (i) => 9 + 9 * s.level + i,
+    )..shuffle(random)).take(3).toList(),
+    'variants': List.generate(3, (_) => random.nextInt(1 << 30)),
     'found': <int>[],
     'hints': 3,
     'hint': -1,
@@ -75,14 +79,24 @@ void setupScenes(Round s, Random random) {
 
 extension Differences on Round {
   int get perScene => 3 + 2 * level;
-  Scene get scene => scenes[data['scenes'][index]];
+  Scene get scene =>
+      variant(data['scenes'][index], data['variants']?[index] ?? 0);
   List get found => data['found'];
   bool get sceneComplete => found.length == perScene;
   bool get validScenes {
     final List ids = data['scenes'];
     return ids.length == 3 &&
         ids.toSet().length == 3 &&
-        ids.every((i) => i is int && i >= 0 && i ~/ 3 == level) &&
+        ids.every(
+          (i) =>
+              i is int && i >= 0 && i < scenes.length && sceneLevel(i) == level,
+        ) &&
+        ids.map((i) => scenes[i].sky).toSet().length == 3 &&
+        (data['variants'] == null
+            ? ids.every((i) => i < 9)
+            : data['variants'] is List &&
+                  data['variants'].length == 3 &&
+                  data['variants'].every((v) => v is int && v >= 0)) &&
         index < 3 &&
         score == index * perScene + found.length &&
         score < 3 * perScene &&

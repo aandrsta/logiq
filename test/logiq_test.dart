@@ -58,7 +58,7 @@ void main() {
   });
   test('Semua paket lokal dan pilihan kuis', () {
     expect(bank.dictionary.length, greaterThanOrEqualTo(2000));
-    expect(bank.clues.length, 150);
+    expect(bank.clues.length, greaterThan(150));
     for (int i = 0; i < 8; i++) {
       final pack = bank.words.where((w) => w[0] == '$i');
       expect(pack.map((w) => w[1]).toSet().length, 100);

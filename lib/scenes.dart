@@ -1,7 +1,9 @@
+import 'dart:math';
+
 // Coordinates in the fixed 160 × 90 pixel space of each illustration.
 typedef Spot = (int, int, String);
 typedef Scene = ({String name, int sky, List<Spot> changes});
-const scenes = <Scene>[
+const originalScenes = <Scene>[
   (
     name: 'Pasar malam',
     sky: 0,
@@ -91,11 +93,62 @@ const scenes = <Scene>[
   ),
 ];
 
+// Additional objects in each original backdrop. Old saves keep IDs 0–8.
+const extras = <List<Spot>>[
+  [
+    (19, 48, 'awning'),
+    (53, 48, 'awning'),
+    (121, 48, 'awning'),
+    (53, 74, 'bot'),
+    (89, 75, 'crate'),
+    (149, 17, 'star'),
+  ],
+  [
+    (14, 49, 'tree'),
+    (73, 49, 'tree'),
+    (106, 49, 'tree'),
+    (144, 49, 'tree'),
+    (24, 74, 'flower'),
+    (58, 74, 'flower'),
+    (135, 74, 'flower'),
+    (55, 18, 'cloud'),
+  ],
+  [
+    (32, 46, 'bot'),
+    (73, 46, 'bot'),
+    (83, 75, 'crate'),
+    (111, 75, 'crate'),
+    (140, 75, 'crate'),
+    (98, 15, 'clock'),
+  ],
+  [(60, 19, 'star'), (143, 38, 'tower'), (88, 77, 'fish'), (15, 14, 'cloud')],
+  [(88, 13, 'sun'), (54, 70, 'tree'), (136, 72, 'bot'), (16, 39, 'flag')],
+  [(16, 17, 'cloud'), (31, 76, 'crate'), (99, 49, 'train'), (105, 18, 'star')],
+  [(13, 47, 'tree'), (78, 47, 'tree'), (106, 47, 'tree')],
+  [(51, 46, 'tower'), (115, 43, 'tower'), (16, 74, 'bot')],
+  [(75, 47, 'awning'), (136, 48, 'awning'), (69, 74, 'cart')],
+];
+List<Spot> objects(int sky) => [...originalScenes[sky].changes, ...extras[sky]];
+Scene variant(int id, int seed) {
+  if (id < 9) return originalScenes[id];
+  final sky = (id - 9) % 9, level = (id - 9) ~/ 9;
+  final pool = objects(sky)..shuffle(Random(seed));
+  return (
+    name: originalScenes[sky].name,
+    sky: sky,
+    changes: pool.take(3 + level * 2).toList(),
+  );
+}
+
+final scenes = [for (int i = 0; i < 36; i++) variant(i, 0)];
+int sceneLevel(int id) => id < 9 ? id ~/ 3 : (id - 9) ~/ 9;
+
 int hitSpot(Scene scene, double x, double y) {
   double best = 1;
   int result = -1;
   for (final (i, (sx, sy, _)) in scene.changes.indexed) {
-    final dx = (x * 160 - sx) / 16, dy = (y * 90 - sy) / 15;
+    final radius = scene.changes.length == 7 ? 10.0 : 15.0;
+    final dx = (x * 160 - sx) / radius, dy = (y * 90 - sy) / radius;
     final distance = dx * dx + dy * dy;
     if (distance <= best) {
       result = i;

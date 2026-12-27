@@ -262,23 +262,12 @@ class SceneArt extends CustomPainter {
 
     switch (id) {
       case 0:
-        for (final x in [19, 53, 121, 151]) {
-          sprite(x, 48, 'awning');
-        }
+        sprite(151, 48, 'awning');
         for (int i = 0; i < 5; i++) {
           box(50 + i * 20, 0, 1, 11, ink);
           box(48 + i * 20, 10, 6, 8, pink);
           box(49 + i * 20, 11, 4, 4, gold);
         }
-        sprite(53, 74, 'bot');
-      case 1:
-        for (final x in [14, 73, 106, 144]) {
-          sprite(x, 49, 'tree');
-        }
-        for (final x in [24, 58, 135]) {
-          sprite(x, 74, 'flower');
-        }
-        sprite(55, 18, 'cloud');
       case 2:
         for (final x in [10, 61, 140]) {
           box(x, 0, 5, 61, ink);
@@ -286,46 +275,89 @@ class SceneArt extends CustomPainter {
         }
         box(0, 30, 160, 4, wood);
         box(0, 58, 160, 5, ink);
-        for (final x in [32, 73]) {
-          sprite(x, 46, 'bot');
-        }
-        for (final x in [83, 111, 140]) {
-          sprite(x, 75, 'crate');
-        }
-        sprite(98, 15, 'clock');
-      case 3:
-        sprite(60, 19, 'star');
-        sprite(143, 38, 'tower');
-        sprite(88, 77, 'fish');
-      case 4:
-        sprite(88, 13, 'sun');
-        sprite(54, 70, 'tree');
-        sprite(136, 72, 'bot');
       case 5:
         box(0, 59, 160, 3, ink);
-        for (final x in [49, 74, 99]) {
+        for (final x in [49, 74]) {
           sprite(x, 49, 'train');
         }
-        sprite(16, 17, 'cloud');
-        sprite(31, 76, 'crate');
-      case 6:
-        for (final x in [13, 78, 106]) {
-          sprite(x, 47, 'tree');
-        }
-      case 7:
-        sprite(51, 46, 'tower');
-        sprite(115, 43, 'tower');
-        sprite(16, 74, 'bot');
-      case 8:
-        sprite(75, 47, 'awning');
-        sprite(136, 48, 'awning');
-        sprite(69, 74, 'cart');
     }
-    for (final (x, y, k) in scene.changes) {
-      sprite(x, y, k, second);
+    for (final spot in objects(id)) {
+      final (x, y, k) = spot;
+      final alt = second && scene.changes.contains(spot);
+      final hard = scene.changes.length == 7;
+      final medium = scene.changes.length == 5;
+      sprite(
+        x,
+        y,
+        k,
+        alt &&
+            !hard &&
+            (!medium ||
+                !['moon', 'sun', 'bot', 'tree', 'fire', 'awning'].contains(k)),
+      );
+      if (hard) {
+        // Small structural details, with the same material on both sides.
+        switch (k) {
+          case 'bot':
+          case 'train':
+            box(x - 5, y - 4, 3, 3, mint);
+            box(x + 2, y - 4, 3, 3, mint);
+            box(x + (alt ? 2 : -5), y - 4, 3, 3, ink);
+          case 'awning':
+          case 'crate':
+          case 'cart':
+          case 'boat':
+            box(x - 5, y - 3, 12, 7, gold);
+            for (int j = 0; j < 5; j++) {
+              box(x - 4 + j * 2, y + (alt ? 2 - j : j - 2), 2, 2, ink);
+            }
+          case 'tower':
+          case 'clock':
+          case 'tent':
+            box(x - 4, y - 3, 9, 4, gold);
+            box(x + (alt ? -4 : 1), y - 3, 4, 4, ink);
+          case 'tree':
+          case 'flower':
+          case 'fire':
+            box(x - 4, y, 10, 2, ink);
+            box(x + (alt ? 3 : -4), y - 4, 3, 4, ink);
+          default:
+            box(x - 4, y - 3, 3, 3, wood);
+            box(x + 2, y - 3, 3, 3, wood);
+            box(x + (alt ? 2 : -4), y + 1, 3, 3, wood);
+        }
+      } else if (medium &&
+          ['moon', 'sun', 'bot', 'tree', 'fire', 'awning'].contains(k)) {
+        for (final dx in [-5, 0, 5]) {
+          box(x + dx - 2, y - 2, 4, 4, ink);
+          box(x + dx - 2, y + (alt && dx == 0 ? 2 : -5), 4, 3, lilac);
+        }
+      }
     }
     for (final i in [...found, if (hint >= 0) hint]) {
       final (x, y, _) = scene.changes[i];
+      if (i == hint) {
+        final area = Rect.fromLTWH(
+          (x - 30.0).clamp(2, 98),
+          (y - 22.0).clamp(2, 44),
+          60,
+          44,
+        );
+        canvas.drawRect(
+          area,
+          paint
+            ..style = PaintingStyle.fill
+            ..color = gold.withValues(alpha: .12),
+        );
+        canvas.drawRect(
+          area,
+          paint
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.5
+            ..color = gold,
+        );
+        continue;
+      }
       final center = Offset(x.toDouble(), y.toDouble());
       canvas.drawCircle(
         center,

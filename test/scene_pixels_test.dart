@@ -19,7 +19,11 @@ Future<Uint32List> pixels(Scene scene, bool second) async {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   test('Setiap piksel yang berubah bisa disentuh, setiap target punya perubahan nyata', () async {
-    for (final scene in scenes) {
+    for (final scene in [
+      ...scenes,
+      for (int id = 9; id < 36; id++)
+        for (int i = 1; i <= 8; i++) variant(id, i),
+    ]) {
       final a = await pixels(scene, false), b = await pixels(scene, true);
       final changes = List.filled(scene.changes.length, 0);
       for (int i = 0; i < a.length; i++) {

@@ -1,150 +1,210 @@
-kucing:Hewan yang mengeong
-anjing:Penjaga rumah yang menggonggong
-kelinci:Telinga panjang dan suka melompat
-gajah:Memiliki belalai
-jerapah:Hewan berleher sangat panjang
-singa:Raja hutan bersurai
-zebra:Mirip kuda dengan belang hitam putih
-badak:Hewan besar bercula
-harimau:Kucing besar berloreng
-burung:Hewan bersayap dan berparuh
-ayam:Unggas yang berkokok
-bebek:Unggas berkaki selaput
-ular:Melata tanpa kaki
-ikan:Bernapas menggunakan insang
-katak:Berubah dari berudu
-paus:Mamalia laut berukuran raksasa
-hiu:Predator laut bergigi tajam
-semut:Serangga kecil yang berbaris
-lebah:Penghasil madu
-nyamuk:Serangga yang bisa menularkan demam berdarah
-laba:Bisa berarti keuntungan usaha
-ulat:Tahap sebelum menjadi kepompong
-unta:Hewan berpunuk di gurun
-kuda:Tunggangan yang meringkik
-sapi:Penghasil susu yang melenguh
-apel:Buah merah atau hijau yang renyah
-pisang:Buah kuning yang tumbuh dalam sisir
-anggur:Buah kecil bergerombol
-mangga:Buah dengan varietas harum manis
-nanas:Buah bermata banyak dan bermahkota
-durian:Buah berduri dengan aroma kuat
-rambutan:Buah merah berambut
-jeruk:Buah sitrus berulas
-semangka:Buah besar berair dengan kulit hijau
-pepaya:Buah lonjong dengan banyak biji hitam
-kelapa:Buah yang menghasilkan santan
-wortel:Sayuran jingga kaya beta karoten
-kubis:Sayuran bulat berdaun berlapis
-bayam:Sayuran hijau kesukaan Popeye
-cabai:Bahan pedas untuk sambal
-bawang:Bumbu berumbi berlapis
-garam:Bumbu berasa asin
-gula:Pemanis dari tebu
-kopi:Minuman seduh berkafein dari biji sangrai
-teh:Minuman seduh dari pucuk daun
-susu:Minuman putih sumber kalsium
-roti:Makanan panggang dari adonan tepung
-nasi:Beras yang sudah dimasak
-telur:Cikal bakal anak ayam
-keju:Olahan susu untuk taburan piza
-meja:Tempat menaruh piring saat makan
-kursi:Tempat duduk bersandaran
-kasur:Alas empuk untuk tidur
-bantal:Penyangga kepala saat tidur
-selimut:Kain penghangat saat tidur
-pintu:Jalan masuk ke ruangan
-jendela:Bukaan dinding untuk cahaya
-atap:Pelindung bagian atas rumah
-lantai:Permukaan ruangan yang dipijak
-kunci:Pembuka gembok
-lampu:Alat penerangan
-kipas:Alat penghasil angin
-cermin:Tempat melihat pantulan diri
-sapu:Alat untuk membersihkan debu di lantai
-sabun:Pembersih yang berbusa
-handuk:Kain pengering tubuh
-sendok:Alat makan untuk menyendok kuah
-garpu:Alat makan bergigi
-pisau:Alat pemotong bermata tajam
-piring:Wadah datar untuk makanan
-gelas:Wadah minum tanpa gagang
-kompor:Alat memasak penghasil panas
-kulkas:Lemari pendingin makanan
-ember:Wadah air dengan pegangan
-tangga:Susunan pijakan untuk naik
-buku:Kumpulan halaman berjilid
-pensil:Alat tulis yang perlu diraut
-penghapus:Penghilang tulisan pensil
-penggaris:Alat membuat garis lurus
-gunting:Alat potong dengan dua bilah
-kertas:Lembaran untuk menulis atau menggambar
-sekolah:Tempat murid belajar
-guru:Pengajar di kelas
-dokter:Profesi yang mendiagnosis penyakit
-petani:Orang yang mengolah sawah
-nelayan:Pencari ikan di laut
-pilot:Pengemudi pesawat
-masinis:Pengemudi kereta api
-koki:Ahli memasak
-arsitek:Perancang bangunan
-pelukis:Seniman yang memakai kanvas
-penulis:Orang yang mengarang buku
-perawat:Tenaga kesehatan yang merawat pasien
-polisi:Petugas penegak hukum
-hakim:Pengambil putusan di pengadilan
-kamera:Alat untuk memotret
-komputer:Perangkat pengolah data
-telepon:Alat komunikasi suara jarak jauh
-layar:Permukaan penampil gambar digital
-baterai:Penyimpan energi listrik portabel
-matahari:Bintang pusat tata surya
-bulan:Satelit alami bumi
-bintang:Benda langit yang memancarkan cahaya sendiri
-awan:Kumpulan titik air di langit
-hujan:Air yang turun dari awan
-pelangi:Busur warna di langit
-petir:Kilat disertai guruh
-angin:Udara yang bergerak
-salju:Kristal es yang turun dari langit
-kabut:Awan di dekat permukaan tanah
-gunung:Bentang alam tinggi berpuncak
-lembah:Dataran rendah di antara bukit
-sungai:Aliran air menuju muara
-danau:Genangan air luas dikelilingi daratan
-laut:Hamparan air asin
-pantai:Tepi laut
-pulau:Daratan dikelilingi air
-hutan:Kawasan yang dipenuhi pepohonan
-gurun:Wilayah kering minim hujan
-ombak:Gelombang di permukaan laut
-pasir:Butiran batuan halus
-akar:Bagian tumbuhan yang menyerap air
-daun:Bagian hijau tempat fotosintesis
-bunga:Bagian tanaman yang sering harum
-buah:Bagian tanaman yang membungkus biji
-sepeda:Kendaraan roda dua dengan pedal
-mobil:Kendaraan roda empat untuk keluarga
-kapal:Kendaraan besar yang berlayar
-pesawat:Kendaraan udara bersayap
-kereta:Kendaraan yang berjalan di rel
-bandara:Tempat pesawat lepas landas
-terminal:Tempat bus memulai perjalanan
-stasiun:Tempat naik kereta
-pelabuhan:Tempat kapal bersandar
-jembatan:Penghubung dua sisi sungai
-helm:Pelindung kepala pengendara motor
-payung:Pelindung hujan bertangkai
-sepatu:Alas kaki tertutup
-topi:Penutup kepala yang sering berlidah
-jaket:Pakaian luar penghangat
-celana:Pakaian untuk kedua tungkai
-gelang:Perhiasan pergelangan tangan
-kalung:Perhiasan di leher
-cincin:Perhiasan jari
-dompet:Tempat menyimpan uang di saku
-gitar:Alat musik petik enam senar
-piano:Alat musik bertuts hitam putih
-biola:Alat musik gesek di bahu
-seruling:Alat musik tiup berlubang
-gendang:Alat musik pukul berlapis kulit
+kucing:Hewan yang mengeong:0
+anjing:Penjaga rumah yang menggonggong:0
+kelinci:Di kandang, hewan berkuping panjang ini menggerakkan hidung sebelum melompat.:1
+gajah:Memiliki belalai:0
+jerapah:Di sabana, mamalia berleher terpanjang meraih pucuk akasia.:1
+singa:Raja hutan bersurai:0
+zebra:Di sabana Afrika, kawanan mirip kuda ini sulit dibedakan karena belang hitam putihnya.:1
+badak:Di Ujung Kulon, kamera merekam mamalia bercula satu di hidung.:1
+harimau:Di hutan Sumatra, kucing besar berbulu jingga ini berloreng hitam.:1
+burung:Elang dan merpati berbeda makanan, tetapi sama-sama termasuk kelompok hewan berbulu dan berparuh ini.:1
+ayam:Unggas yang jantannya berkokok:0
+bebek:Di sawah, unggas berparuh pipih ini mencari siput. Nama lain itik.:1
+ular:Reptil panjang tanpa kaki:0
+ikan:Hewan air bersirip dan berinsang:0
+katak:Di kolam, berudu tumbuh kaki dan kehilangan ekor saat dewasa.:1:kodok
+paus:Di laut, mamalia biru terbesar di dunia naik ke permukaan untuk bernapas.:1
+hiu:Di laut, ikan bertulang rawan ini punya jenis martil dan putih besar.:1
+semut:Serangga kecil yang berbaris:0
+lebah:Di antara bunga, serangga ini mengumpulkan nektar untuk diolah menjadi madu.:1
+nyamuk:Di sekitar bak air, serangga pengisap darah ini dapat menularkan demam berdarah.:1
+laba:Setelah semua biaya dipotong dari pendapatan toko, sisanya positif. Istilah lain untuk untung ini apa?:1
+ulat:Di daun yang berlubang ada calon kupu-kupu, belum terbungkus kepompong.:1
+unta:Di gurun, pedagang menunggangi hewan berpunuk penyimpan lemak.:1
+kuda:Tunggangan yang meringkik:0
+sapi:Penghasil susu yang melenguh:0
+apel:Di Malang, buah renyah ini juga dikenal lewat varietas manalagi dan rome beauty.:1
+pisang:Buah kuning melengkung yang dijual per sisir:0
+anggur:Di kebun rambat, tandan buah kecil ini dapat dikeringkan menjadi kismis.:1
+mangga:Pedagang menawarkan varietas arumanis dan manalagi dengan satu biji pipih besar.:1
+nanas:Sebelum membuat selai nastar, ibu membuang mahkota dan mata buah ini.:1
+durian:Buah berduri dengan aroma kuat:0
+rambutan:Buah merah berambut:0
+jeruk:Buah sitrus berulas yang bisa diperas:0
+semangka:Buah besar berkulit hijau dengan daging merah berair:0
+pepaya:Buah lonjong dengan banyak biji hitam:0
+kelapa:Buah yang menghasilkan santan:0
+wortel:Di mangkuk sup, irisan akar berwarna jingga ini terasa manis.:1
+kubis:Untuk lalapan, daun yang membentuk bola berlapis ini diiris tipis. Nama lain kol.:1
+bayam:Sayur daun untuk masakan bening dengan jagung:0
+cabai:Untuk menambah pedas sambal, aku mengulek beberapa buah rawit. Apa nama bakunya?:1:cabe
+bawang:Saat mengiris umbi berlapis ini, mata terasa perih. Ada jenis merah dan putih.:1
+garam:Bumbu berasa asin:0
+gula:Pemanis dari tebu:0
+kopi:Minuman seduh berkafein dari biji sangrai:0
+teh:Minuman seduh dari pucuk daun:0
+susu:Minuman putih sumber kalsium:0
+roti:Makanan dari adonan tepung yang dipanggang, biasa diolesi selai:0
+nasi:Beras yang sudah dimasak:0
+telur:Hasil dari ayam betina yang bisa digoreng menjadi dadar:0
+keju:Di atas piza panas, olahan susu jenis mozzarella ini meleleh.:1
+meja:Perabot berkaki dengan permukaan datar untuk menulis:0
+kursi:Tempat duduk satu orang dengan sandaran:0
+kasur:Alas empuk untuk tidur:0
+bantal:Penyangga kepala saat tidur:0
+selimut:Kain penghangat saat tidur:0
+pintu:Jalan masuk ke ruangan:0
+jendela:Bukaan dinding untuk cahaya:0
+atap:Pelindung bagian atas rumah:0
+lantai:Permukaan ruangan yang dipijak:0
+kunci:Pembuka gembok:0
+lampu:Alat penerangan dengan bohlam:0
+kipas:Alat penghasil angin:0
+cermin:Tempat melihat pantulan diri:0
+sapu:Alat bertangkai berujung ijuk untuk membersihkan lantai:0
+sabun:Bahan berbusa untuk mencuci tangan:0
+handuk:Kain pengering tubuh:0
+sendok:Alat makan untuk menyendok kuah:0
+garpu:Alat makan bergigi:0
+pisau:Alat dapur berbilah tajam untuk mengiris:0
+piring:Wadah datar untuk makanan:0
+gelas:Wadah minum kaca tanpa gagang:0
+kompor:Alat memasak penghasil panas:0
+kulkas:Lemari pendingin makanan:0:lemari es
+ember:Wadah air dengan pegangan:0
+tangga:Deretan anak pijakan untuk naik ke lantai atas:0
+buku:Kumpulan halaman yang dijilid:0
+pensil:Alat tulis yang perlu diraut:0
+penghapus:Penghilang tulisan pensil:0
+penggaris:Alat membuat garis lurus:0
+gunting:Alat potong dengan dua bilah:0
+kertas:Lembaran untuk menulis atau menggambar:0
+sekolah:Tempat murid belajar:0
+guru:Pengajar di kelas:0
+dokter:Profesi yang mendiagnosis penyakit:0
+petani:Di sawah, ia menanam padi hingga siap dipanen.:1
+nelayan:Saat berlayar mencari nafkah, ia menebar jala untuk menangkap ikan.:1
+pilot:Dari kokpit, orang ini meminta izin lepas landas kepada menara pengawas.:1:penerbang
+masinis:Di kabin lokomotif, petugas ini mengendalikan laju kereta.:1
+koki:Di dapur restoran, orang ini bertanggung jawab memasak pesanan.:1:juru masak
+arsitek:Sebelum rumah dibangun, profesi ini merancang denah dan tampak bangunannya.:1
+pelukis:Di studio, seniman ini mencampur cat minyak lalu menyapukan kuas ke kanvas.:1
+penulis:Di penerbit, orang yang menciptakan naskah buku ini bekerja sama dengan editor.:1:pengarang
+perawat:Di bangsal, tenaga kesehatan ini memantau pasien dan membantu dokter saat kunjungan.:1
+polisi:Di persimpangan, petugas berseragam ini mengatur lalu lintas dan menindak pelanggaran.:1
+hakim:Di ruang sidang, ia mengetuk palu sesudah membacakan putusan.:1
+kamera:Alat untuk memotret:0
+komputer:Di lab sekolah, mesin pengolah data ini terhubung ke monitor, tetikus, dan papan ketik.:1
+telepon:Alat komunikasi suara jarak jauh:0
+layar:Di bioskop, gambar dari proyektor jatuh pada bidang putih besar ini.:1
+baterai:Saat pengendali TV mati, aku mengganti sepasang sumber listrik ukuran AA.:1
+matahari:Bintang pusat tata surya:0
+bulan:Satelit alami bumi:0
+bintang:Di langit malam, Sirius dan Vega termasuk benda yang memancarkan cahaya sendiri.:1
+awan:Kumpulan titik air di langit:0
+hujan:Air yang turun dari awan:0
+pelangi:Sesudah hujan, cahaya matahari membentuk busur aneka warna di langit.:1
+petir:Saat badai, kilatan listrik di langit ini diikuti suara guruh.:1
+angin:Udara yang bergerak:0
+salju:Di musim dingin, butiran es berbentuk kristal ini bisa dibuat boneka.:1
+kabut:Di jalan pegunungan, awan dekat tanah ini membuat jarak pandang pendek.:1
+gunung:Bentang alam tinggi berpuncak:0
+lembah:Dari puncak bukit terlihat permukiman di tanah rendah antara dua lereng.:1
+sungai:Aliran air menuju muara:0
+danau:Genangan air luas dikelilingi daratan:0
+laut:Hamparan air asin:0
+pantai:Tepi laut tempat bermain pasir:0
+pulau:Di peta, Bali dan Lombok adalah contoh daratan yang dikelilingi air.:1
+hutan:Kawasan yang dipenuhi pepohonan:0
+gurun:Wilayah kering minim hujan:0
+ombak:Di pantai, peselancar menunggu gelombang laut ini pecah.:1
+pasir:Di pantai, anak-anak membangun istana dari butiran batu halus ini.:1
+akar:Saat mencabut tanaman, bagian penyerap air ini ikut terangkat dari tanah.:1
+daun:Bagian pipih dan hijau yang tumbuh di ranting:0
+bunga:Di kebun, kupu-kupu hinggap pada bagian tanaman yang memiliki mahkota dan benang sari.:1
+buah:Setelah penyerbukan, bakal pada putik berkembang menjadi bagian pembungkus biji ini.:1
+sepeda:Kendaraan roda dua dengan pedal:0
+mobil:Kendaraan roda empat untuk keluarga:0
+kapal:Kendaraan besar yang berlayar:0
+pesawat:Kendaraan udara bersayap:0
+kereta:Kendaraan yang berjalan di rel:0
+bandara:Tempat pesawat lepas landas:0
+terminal:Penumpang menunggu bus antarkota di tempat awal dan akhir trayek ini.:1
+stasiun:Untuk naik kereta, penumpang melewati gerbang tiket menuju peron di tempat ini.:1
+pelabuhan:Setelah melintasi selat, feri merapat di tempat kapal menaikkan penumpang.:1
+jembatan:Agar bisa menyeberangi sungai tanpa perahu, warga membangun jalan yang membentang di atas air.:1
+helm:Pelindung kepala pengendara motor:0
+payung:Pelindung hujan bertangkai:0
+sepatu:Alas kaki tertutup:0
+topi:Penutup kepala berlidah untuk melindungi mata dari matahari:0
+jaket:Pakaian luar penghangat:0
+celana:Pakaian untuk kedua tungkai:0
+gelang:Di toko perhiasan, aku mencoba lingkaran emas yang dipakai di pergelangan tangan.:1
+kalung:Di pesta, liontin batu tergantung pada perhiasan yang melingkari leher.:1
+cincin:Di upacara pernikahan, perhiasan ini disematkan di jari manis.:1
+dompet:Tempat menyimpan uang di saku:0
+gitar:Alat musik petik enam senar:0
+piano:Alat musik bertuts hitam putih:0
+biola:Di orkestra, alat musik gesek bernada tinggi ini dijepit di antara dagu dan bahu.:1
+seruling:Di pentas, pemain meniup tabung bambu sambil menutup lubang nada dengan jari.:1:suling
+gendang:Dalam pertunjukan gamelan, alat pukul berlapis kulit ini mengatur irama.:1:kendang
+gema:Aku menjawab dengan suaramu sendiri setelah bunyi memantul dari tebing.:2
+embun:Aku membasahi ujung rumput saat fajar meski semalam tak turun hujan.:2
+gaung:Aku pantulan suara di aula yang bertumpuk dengan bunyi asli hingga ucapan kabur.:2
+fatamorgana:Aku tampak seperti genangan di aspal terik tetapi menjauh setiap kali didekati.:2
+bayangan:Aku mengikuti kakimu saat terang, memanjang menjelang senja dan hilang dalam gelap.:2
+cakrawala:Aku garis tempat langit seolah bertemu laut, sejauh apa pun kapal berlayar.:2:horizon
+kompas:Jarumku mencari utara meski peta di tanganmu diputar.:2
+jangkar:Semakin dalam aku dijatuhkan hingga mencengkeram dasar laut, semakin tenang kapal di tempatnya.:2
+lilin:Tubuhku memendek sambil menerangi, menyisakan sumbu hitam dan tetesan yang membeku.:2
+sumbu:Aku benang yang membawa minyak naik menuju api pada pelita.:2
+poros:Roda berputar mengelilingiku dan pusatnya selalu ada padaku.:2
+engsel:Aku menempel di antara kusen dan daun pintu agar keduanya bisa membentuk banyak sudut.:2
+magnet:Kutub senamaku saling menjauh, tetapi paku besi justru mendekat.:2
+nadi:Denyutku terasa di pergelangan tangan dan mengikuti ketukan jantung.:2
+sidik:Aku kata sebelum jari untuk pola unik yang tertinggal saat tangan menyentuh kaca.:2
+pupil:Aku lubang di tengah iris yang melebar saat ruangan menjadi gelap.:2
+retina:Di bagian belakang mata, aku menangkap cahaya sebelum pesan dikirim ke otak.:2
+iris:Aku cincin berwarna pada mata yang mengatur besar kecilnya pupil.:2
+khatulistiwa:Aku lingkaran lintang nol yang membagi Bumi menjadi utara dan selatan.:2:ekuator
+meridian:Aku garis bujur yang menghubungkan kedua kutub. Yang melalui Greenwich bernilai nol.:2
+orbit:Aku lintasan yang terus diikuti satelit ketika mengitari planet.:2
+gerhana:Aku terjadi saat bayangan Bumi jatuh di Bulan atau Bulan menutupi Matahari dari pandangan.:2
+kawah:Aku cekungan di puncak gunung api yang bisa mengepulkan asap.:2
+lava:Sebelum mencapai permukaan aku disebut magma. Siapa aku setelah keluar dari gunung?:2
+delta:Aku daratan endapan di muara bercabang, namaku juga huruf keempat Yunani.:2
+muara:Aku bagian akhir perjalanan sungai saat airnya masuk ke laut atau danau.:2
+selat:Aku pita laut sempit yang memisahkan dua pulau sekaligus menghubungkan dua perairan.:2
+tanjung:Aku ujung daratan yang menjorok ke laut, kebalikan dari teluk.:2
+teluk:Aku bagian laut yang masuk ke daratan dan sering melindungi kapal dari ombak.:2
+oasis:Aku tempat berair di tengah hamparan gersang yang memungkinkan pohon kurma tumbuh.:2
+fosil:Aku sisa atau jejak makhluk purba yang terawetkan dalam lapisan batu.:2
+humus:Aku bagian gelap tanah yang menyuburkan kebun setelah daun dan ranting terurai.:2
+lumut:Aku membentuk permadani hijau di batu lembap dan berkembang biak dengan spora.:2
+benalu:Aku tumbuh di cabang pohon lain dan mengambil air lewat alat isap yang menembus inang.:2
+getah:Ketika kulit pohon karet disayat, aku menetes ke dalam cawan.:2
+kepompong:Aku tahap diam di antara pemakan daun dan penerbang bersayap indah.:2:pupa
+insang:Air melewatiku di balik penutup kepala ikan agar oksigen bisa masuk ke darah.:2
+paruh:Aku menggantikan bibir dan gigi pada elang, melengkung tajam untuk mengoyak.:2
+cangkang:Aku dinding keras yang dibawa siput dan menjadi tempatnya menarik tubuh.:2
+tinta:Di laut aku menjadi tirai pelarian cumi-cumi, di kertas aku menyampaikan pesan.:2
+spasi:Aku pemisah kata yang tak meninggalkan bekas cetak, tombolku paling panjang di papan ketik.:2
+koma:Aku memberi jeda singkat dalam kalimat dan memisahkan desimal dalam penulisan Indonesia.:2
+titik:Aku mengakhiri kalimat berita dan muncul dua kali pada tanda baca sebelum daftar.:2
+indeks:Di belakang buku, aku mengurutkan istilah menurut abjad beserta nomor halaman kemunculannya.:2
+glosarium:Aku daftar di akhir buku yang menjelaskan makna istilah khusus dalam bacaan.:2
+sinonim:Aku sebutan bagi kata yang maknanya sama atau mirip, seperti pandai dan cerdas.:2
+antonim:Aku sebutan bagi pasangan kata yang berlawanan makna seperti tiba dan pergi.:2
+palindrom:Aku sifat susunan huruf pada kata malam yang tetap sama saat dibaca dari kanan.:2
+metafora:Aku majas yang menyebut seseorang bintang kelas tanpa memakai kata seperti.:2
+rima:Aku kesamaan bunyi yang mengikat akhir baris pertama dan ketiga sebuah pantun.:2
+bait:Aku kumpulan larik dalam puisi, dipisahkan dari kelompok lain oleh ruang kosong.:2
+tempo:Aku menentukan secepat apa lagu dibawakan tanpa mengubah tinggi nada.:2
+oktaf:Aku jarak dari satu do ke do berikutnya dengan frekuensi dua kali lipat.:2
+akord:Aku gabungan beberapa nada yang dibunyikan serentak untuk mengiringi melodi.:2
+bandul:Aku beban yang berayun bolak-balik di bawah jam dinding tua.:2:pendulum
+tuas:Titik tumpu di dekat beban membuat lenganku yang panjang mudah mengangkat batu.:2:pengungkit
+katrol:Aku roda beralur yang membuat tarikan ke bawah bisa menaikkan timba dari sumur.:2
+rem:Ketika aku dijepitkan pada roda, lajumu berkurang karena gesekan.:2
+sekering:Kawatku sengaja meleleh saat arus berlebihan agar rangkaian terputus.:2:sekring
+prisma:Melalui sisi kacaku yang membentuk sudut, cahaya putih terurai menjadi spektrum.:2

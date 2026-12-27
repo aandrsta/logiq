@@ -8,6 +8,8 @@ import 'package:logiq/challenges.dart';
 import 'package:logiq/player.dart';
 import 'package:logiq/riddles.dart';
 import 'package:logiq/scenes.dart';
+import 'package:logiq/circuits.dart';
+import 'package:logiq/crossword.dart';
 
 bool solve(List tiles) {
   int at = -1;
@@ -70,6 +72,22 @@ void complete(Round s, Bank bank) {
         s.connect(next, bank);
         expect(s.score, prev + 1);
       }
+    case Game.lights:
+      for (final i in s.data['solution']) {
+        s.press(i);
+      }
+    case Game.signal:
+      for (int i = 0; i < s.tiles.length && !s.done; i++) {
+        for (int k = 0; k < 3 && s.tiles[i] != s.data['solution'][i]; k++) {
+          s.turn(i);
+        }
+      }
+    case Game.crossword:
+      while (!s.done) {
+        final j = s.rack.indexOf(s.letters[s.blanks.first]);
+        expect(j, isNonNegative);
+        s.place(j);
+      }
     case Game.color:
       for (int i = 0; i < s.tiles.length; i++) {
         s.swap(i, s.tiles.indexOf(i));
@@ -125,10 +143,11 @@ void main() {
       }
     }
   });
-  test('Sembilan adegan · sasaran terpisah, toleransi dan duplikasi', () {
+  test('Semua adegan · sasaran terpisah, toleransi dan duplikasi', () {
     expect(scenes.map((v) => v.name).toSet().length, 9);
+    expect(scenes.length, greaterThan(9));
     for (final (id, scene) in scenes.indexed) {
-      expect(scene.changes.length, 3 + 2 * (id ~/ 3));
+      expect(scene.changes.length, 3 + 2 * sceneLevel(id));
       for (final (i, (x, y, _)) in scene.changes.indexed) {
         expect(hitSpot(scene, (x + 6) / 160, (y - 3) / 90), i);
         expect(hitSpot(scene, x / 160, y / 90), i);
@@ -183,10 +202,7 @@ void main() {
             false,
           ]);
           expect(await p.storeRound(restored), false);
-          expect(
-            p.stats[game.name][game.levels[level]],
-            restored.isQuiz ? restored.score : restored.elapsed,
-          );
+          expect(p.stats[game.name][game.levels[level]], restored.metric);
           expect(events.length, seed);
         }
       }

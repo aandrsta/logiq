@@ -7,6 +7,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import 'art.dart';
+import 'circuits.dart';
+import 'puzzle_views.dart';
 import 'challenge_views.dart';
 import 'games.dart';
 import 'player.dart';
@@ -29,8 +31,9 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
   Timer? ticker;
   final seconds = ValueNotifier<int>(0);
   bool busy = false, committed = false, saveFailed = false, exiting = false;
-  bool recordBest = false;
-  bool get running => mounted && !paused && !busy && !s.done && !exiting;
+  bool recordBest = false, focused = true;
+  bool get running =>
+      mounted && focused && !paused && !busy && !s.done && !exiting;
   bool paused = false, note = false, peek = false, reading = false;
   int selected = -1;
   String feedback = '';
@@ -87,7 +90,8 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
   }
 
   void resume() {
-    if (!paused ||
+    if (!focused ||
+        !paused ||
         busy ||
         exiting ||
         (WidgetsBinding.instance.lifecycleState != null &&
@@ -109,7 +113,9 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
 
   @override
   void didChangeViewFocus(ViewFocusEvent event) {
+    if (event.viewId != View.of(context).viewId) return;
     if (event.state == ViewFocusState.unfocused) pause();
+    focused = event.state == ViewFocusState.focused;
   }
 
   @override
@@ -120,6 +126,7 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
     seconds.dispose();
     text.dispose();
     scroll.dispose();
+    mazeTransform.dispose();
     super.dispose();
   }
 
@@ -184,8 +191,7 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
     if (busy || committed || !mounted) return;
     ticker?.cancel();
     top();
-    final int? best = p.stats[game.name]?[game.levels[s.level]];
-    recordBest = best == null || (s.isQuiz ? s.score > best : s.elapsed < best);
+    recordBest = p.isBest(s);
     setState(() => busy = true);
     final ok = await p.record(s);
     if (mounted) {
@@ -241,8 +247,13 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
                 enableSuggestions: false,
                 maxLength: 32,
                 onSubmitted: (_) => send(),
+                onEditingComplete: () {},
                 decoration: InputDecoration(
-                  labelText: chain ? 'Kata berikutnya' : 'Jawabanmu',
+                  hintText: 'Ketik kata',
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 14,
+                  ),
                   counterText: '',
                 ),
               ),
@@ -317,18 +328,15 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
             if (guess) ...[
               const SizedBox(height: 16),
               Text(
-                [
-                  answer[0],
-                  ...List.filled(answer.length - 2, '_'),
-                  answer[answer.length - 1],
-                ].join(' ').toUpperCase(),
+                s.mask,
                 style: heading.copyWith(color: mint),
+                textAlign: TextAlign.center,
               ),
-              Text('${3 - d['tries']} kesempatan'),
+              if (!show) ...[Text('${3 - d['tries']} kesempatan')],
             ],
             if ((q['reading'] ?? '') != '')
               TextButton(
-                onPressed: () => setState(() => reading = !reading),
+                onPressed: () => act(() => reading = !reading),
                 child: Text(reading || show ? q['reading'] : 'Lihat bacaan'),
               ),
             const SizedBox(height: 14),
@@ -359,9 +367,21 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
             s.next();
           }),
         ),
-      ] else if (guess)
-        input(false)
-      else
+      ] else if (guess) ...[
+        input(false),
+        TextButton.icon(
+          onPressed: q['letter'] != null ? null : () => act(s.revealLetter),
+          icon: const Icon(Icons.lightbulb_outline),
+          label: Text(q['letter'] != null ? 'Huruf dibuka' : 'Buka satu huruf'),
+        ),
+        Text(
+          q['letter'] == null
+              ? 'Jika dibantu, bonus jawaban benar turun dari 2 menjadi 1 Gold (4 jadi 2 XP).'
+              : 'Bonus benar · 1 Gold dan 2 XP',
+          textAlign: TextAlign.center,
+          style: const TextStyle(color: gold, fontSize: 13),
+        ),
+      ] else
         for (final (i, v) in (q['options'] as List).indexed)
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
@@ -393,25 +413,55 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
   List<Widget> chain() {
     final List used = d['used'];
     final String word = used.last;
+    final starts =
+        (d['starts'] as List? ??
+                [
+                  0,
+                  for (int i = 1; i < used.length; i++)
+                    if (!used[i].startsWith(
+                      used[i - 1][used[i - 1].length - 1],
+                    ))
+                      i,
+                ])
+            .toSet();
     return [
       Text('${s.score} / 10 SAMBUNGAN', style: label),
       const SizedBox(height: 12),
       Box(
-        Column(
-          children: [
-            Text(word.toUpperCase(), style: heading.copyWith(fontSize: 26)),
-            const SizedBox(height: 8),
-            Text(
-              'Awali dengan ${word[word.length - 1].toUpperCase()}',
-              style: heading.copyWith(color: mint),
+        Center(
+          child: Text.rich(
+            TextSpan(
+              style: heading.copyWith(fontSize: 26),
+              children: [
+                TextSpan(
+                  text: word.substring(0, word.length - 1).toUpperCase(),
+                ),
+                TextSpan(
+                  text: word[word.length - 1].toUpperCase(),
+                  style: const TextStyle(color: mint),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
-      const SizedBox(height: 20),
+      const SizedBox(height: 14),
+      Text(
+        'Sekarang ketik kata berawalan ${word[word.length - 1].toUpperCase()}',
+        style: const TextStyle(color: mint, fontWeight: FontWeight.bold),
+      ),
+      const SizedBox(height: 8),
       input(true),
-      const SizedBox(height: 16),
-      Text(used.join(' → '), style: const TextStyle(color: soft)),
+      const SizedBox(height: 14),
+      Text(
+        'Kata awal · ${[for (final i in starts) used[i]].join(' · ').toUpperCase()}',
+        style: const TextStyle(color: soft),
+      ),
+      if (s.score > 0)
+        Text(
+          'Jawabanmu · ${[for (final (i, w) in used.indexed)
+            if (!starts.contains(i)) w].join(' → ').toUpperCase()}',
+        ),
     ];
   }
 
@@ -557,87 +607,239 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
   void move(int delta) => act(() {
     final at = s.index;
     s.move(delta);
+    followPlayer();
     feedback = s.index == at ? 'Ada dinding. Pilih arah lain.' : '';
   });
-  List<Widget> labyrinth() {
+  final mazeTransform = TransformationController();
+  double mazeSide = 0;
+  void followPlayer() {
+    final scale = mazeTransform.value.getMaxScaleOnAxis();
+    if (!zoomMaze || scale <= 1) return;
     final n = s.size;
-    Widget arrow(int delta, IconData icon, String title) =>
-        IconButton.filledTonal(
-          tooltip: title,
-          onPressed: () => move(delta),
-          icon: Icon(icon),
-          iconSize: 30,
-        );
-    return [
-      Text('${d['moves']} LANGKAH   ·   IDEAL ${d['best']}', style: label),
-      const SizedBox(height: 16),
-      GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        dragStartBehavior: DragStartBehavior.down,
-        onHorizontalDragStart: zoomMaze ? null : resetDrag,
-        onVerticalDragStart: zoomMaze ? null : resetDrag,
-        onHorizontalDragUpdate: zoomMaze ? null : trackDrag,
-        onVerticalDragUpdate: zoomMaze ? null : trackDrag,
-        onHorizontalDragEnd: zoomMaze ? null : finishDrag,
-        onVerticalDragEnd: zoomMaze ? null : finishDrag,
-        child: IgnorePointer(
-          ignoring: !zoomMaze,
-          child: InteractiveViewer(
-            key: ValueKey(zoomMaze),
-            panEnabled: zoomMaze,
-            scaleEnabled: zoomMaze,
-            maxScale: 4,
-            child: ColoredBox(
-              color: panel,
-              child: grid((i) {
-                final int mask = s.tiles[i];
-                BorderSide wall(int v) => mask & v == 0
-                    ? const BorderSide(color: soft, width: 1)
-                    : BorderSide.none;
-                return Container(
-                  decoration: BoxDecoration(
-                    border: Border(
-                      top: wall(8),
-                      left: wall(4),
-                      bottom: wall(2),
-                      right: wall(1),
-                    ),
-                  ),
-                  child: i == s.index
-                      ? CustomPaint(painter: Pixel('avatar', p.wear))
-                      : i == n * n - 1
-                      ? const FittedBox(child: Icon(Icons.flag, color: gold))
-                      : null,
-                );
-              }),
-            ),
+    double offset(int i) => (mazeSide * (.5 - (i + .5) * scale / n)).clamp(
+      mazeSide * (1 - scale),
+      0,
+    );
+    mazeTransform.value = Matrix4.identity()
+      ..translateByDouble(offset(s.index % n), offset(s.index ~/ n), 0, 1)
+      ..scaleByDouble(scale, scale, 1, 1);
+  }
+
+  Widget labyrinth(BuildContext context, BoxConstraints box) {
+    final n = s.size;
+    final wide = box.maxWidth >= 440 && box.maxHeight < 460;
+    final double side = box.maxHeight < (wide ? 200 : 450) ? 48 : 56;
+    const gap = 12.0;
+    final pad = side * 3 + gap * 2;
+    Widget arrow(int delta, IconData icon, String title) => SizedBox.square(
+      dimension: side,
+      child: IconButton.filledTonal(
+        tooltip: title,
+        onPressed: () => move(delta),
+        icon: Icon(icon),
+        iconSize: 28,
+        style: IconButton.styleFrom(
+          backgroundColor: panel,
+          foregroundColor: mint,
+          highlightColor: violet,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+            side: const BorderSide(color: Color(0xff545962)),
           ),
         ),
       ),
-      Semantics(
-        liveRegion: true,
-        child: Text(
-          feedback.isEmpty
-              ? (zoomMaze
-                    ? 'Gunakan panah saat zoom.'
-                    : 'Geser satu petak atau tekan panah.')
-              : feedback,
-          style: TextStyle(color: feedback.isEmpty ? soft : gold),
+    );
+    final controls = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        arrow(-n, Icons.arrow_upward, 'Atas'),
+        const SizedBox(height: gap),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            arrow(-1, Icons.arrow_back, 'Kiri'),
+            SizedBox(width: side + 2 * gap),
+            arrow(1, Icons.arrow_forward, 'Kanan'),
+          ],
         ),
-      ),
-      Center(child: arrow(-n, Icons.arrow_upward, 'Atas')),
-      Row(
-        mainAxisAlignment: MainAxisAlignment.center,
+        const SizedBox(height: gap),
+        arrow(n, Icons.arrow_downward, 'Bawah'),
+      ],
+    );
+    final status = SizedBox(
+      height: 48,
+      child: Row(
         children: [
-          arrow(-1, Icons.arrow_back, 'Kiri'),
-          arrow(n, Icons.arrow_downward, 'Bawah'),
-          arrow(1, Icons.arrow_forward, 'Kanan'),
+          Expanded(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                feedback.isNotEmpty
+                    ? 'Ada dinding'
+                    : '${d['moves']} langkah · ideal ${d['best']}',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: feedback.isEmpty ? soft : gold,
+                ),
+              ),
+            ),
+          ),
+          TextButton.icon(
+            style: TextButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+            ),
+            onPressed: () => act(() {
+              zoomMaze = !zoomMaze;
+              mazeTransform.value = Matrix4.identity();
+              if (zoomMaze) {
+                mazeTransform.value = Matrix4.diagonal3Values(2, 2, 1);
+                followPlayer();
+              }
+            }),
+            icon: Icon(zoomMaze ? Icons.zoom_out : Icons.zoom_in),
+            label: Text(
+              zoomMaze ? 'Tutup zoom' : 'Mode zoom',
+              style: const TextStyle(fontSize: 13),
+            ),
+          ),
         ],
       ),
-      TextButton.icon(
-        onPressed: () => setState(() => zoomMaze = !zoomMaze),
-        icon: const Icon(Icons.zoom_in),
-        label: Text(zoomMaze ? 'Tutup zoom' : 'Mode zoom'),
+    );
+    final board = Expanded(
+      child: LayoutBuilder(
+        builder: (context, area) {
+          mazeSide = area.biggest.shortestSide;
+          return Center(
+            child: SizedBox.square(
+              dimension: mazeSide,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                dragStartBehavior: DragStartBehavior.down,
+                onHorizontalDragStart: zoomMaze ? null : resetDrag,
+                onVerticalDragStart: zoomMaze ? null : resetDrag,
+                onHorizontalDragUpdate: zoomMaze ? null : trackDrag,
+                onVerticalDragUpdate: zoomMaze ? null : trackDrag,
+                onHorizontalDragEnd: zoomMaze ? null : finishDrag,
+                onVerticalDragEnd: zoomMaze ? null : finishDrag,
+                child: IgnorePointer(
+                  ignoring: !zoomMaze,
+                  child: InteractiveViewer(
+                    key: ValueKey(zoomMaze),
+                    transformationController: mazeTransform,
+                    panEnabled: zoomMaze,
+                    scaleEnabled: zoomMaze,
+                    maxScale: 4,
+                    child: ColoredBox(
+                      color: panel,
+                      child: grid((i) {
+                        final int mask = s.tiles[i];
+                        BorderSide wall(int v) => mask & v == 0
+                            ? const BorderSide(color: soft, width: 1)
+                            : BorderSide.none;
+                        return Container(
+                          decoration: BoxDecoration(
+                            border: Border(
+                              top: wall(8),
+                              left: wall(4),
+                              bottom: wall(2),
+                              right: wall(1),
+                            ),
+                          ),
+                          child: i == s.index
+                              ? ColoredBox(
+                                  color: mint.withValues(alpha: .3),
+                                  child: CustomPaint(
+                                    painter: Pixel('avatar', p.wear),
+                                  ),
+                                )
+                              : i == n * n - 1
+                              ? const FittedBox(
+                                  child: Icon(Icons.flag, color: gold),
+                                )
+                              : null,
+                        );
+                      }),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+      child: Column(
+        children: [
+          status,
+          if (wide)
+            Expanded(
+              child: Row(
+                children: [board, const SizedBox(width: 16), controls],
+              ),
+            )
+          else ...[
+            board,
+            SizedBox(height: (box.maxHeight - pad - 230).clamp(6, 22)),
+            controls,
+          ],
+        ],
+      ),
+    );
+  }
+
+  List<Widget> circuits() {
+    final lights = game == Game.lights;
+    final lit = lights ? <int>{} : s.lit;
+    return [
+      Text(s.progress, style: heading.copyWith(color: mint, fontSize: 18)),
+      const SizedBox(height: 12),
+      grid(
+        (i) => Padding(
+          padding: EdgeInsets.all(lights ? 3 : 1),
+          child: lights
+              ? lightTile(i, s.tiles[i] == 1, () => act(() => s.press(i)))
+              : Semantics(
+                  label:
+                      'Jalur ${i + 1}${i == d['source']
+                          ? ', sumber'
+                          : s.receivers.contains(i)
+                          ? ', penerima'
+                          : ''}${lit.contains(i) ? ', menyala' : ''}',
+                  button: true,
+                  child: SignalTile(
+                    s.tiles[i],
+                    lit.contains(i),
+                    i == d['source'],
+                    s.receivers.contains(i),
+                    () => act(() => s.turn(i)),
+                  ),
+                ),
+        ),
+      ),
+      const SizedBox(height: 12),
+      if (lights)
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            OutlinedButton(
+              onPressed: d['undo'].isEmpty ? null : () => act(s.undoLight),
+              child: const Text('Urungkan'),
+            ),
+            OutlinedButton(
+              onPressed: d['undo'].isEmpty ? null : () => act(s.restartLights),
+              child: const Text('Ulangi'),
+            ),
+          ],
+        ),
+      const SizedBox(height: 12),
+      Text(
+        lights ? 'Padamkan semua lampu. Satu ketukan membalik pola +.' : 'Putar ubin 90° agar jalur mint dari petir mencapai semua cincin.',
+        style: const TextStyle(color: soft),
       ),
     ];
   }
@@ -658,7 +860,7 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
           final int notes = d['notes'][i];
           BorderSide edge(bool major) => BorderSide(
             width: major ? 1.3 : .4,
-            color: major ? soft : const Color(0xff50577a),
+            color: major ? soft : const Color(0xff5a5f68),
           );
           return Semantics(
             button: true,
@@ -666,7 +868,7 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
             label:
                 'Baris ${i ~/ 9 + 1}, kolom ${i % 9 + 1}, ${v == 0 ? 'kosong' : v}${fixed ? ', terkunci' : ''}${conflicts.contains(i) ? ', konflik' : ''}',
             child: GestureDetector(
-              onTap: () => setState(() => selected = i),
+              onTap: () => act(() => selected = i),
               child: Container(
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
@@ -677,7 +879,7 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
                       : selected == i
                       ? const Color(0xff315f70)
                       : selected >= 0 && v != 0 && s.tiles[selected] == v
-                      ? const Color(0xff35496a)
+                      ? const Color(0xff444850)
                       : panel,
                   border: Border(
                     top: edge(i ~/ 9 % 3 == 0),
@@ -769,7 +971,7 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
           FilterChip(
             label: const Text('Catatan'),
             selected: note,
-            onSelected: (v) => setState(() => note = v),
+            onSelected: (v) => act(() => note = v),
           ),
           IconButton(
             tooltip: 'Hapus',
@@ -807,6 +1009,9 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
       ];
     }
     return [
+      const Center(
+        child: CustomPaint(size: Size(136, 32), painter: LogiqMark('HASIL')),
+      ),
       Icon(
         s.failed ? Icons.timer_off : Icons.emoji_events,
         color: gold,
@@ -834,12 +1039,16 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
                   : '${s.elapsed} detik',
               style: heading,
             ),
-            if (game == Game.color || game == Game.maze)
+            if (game == Game.color ||
+                game == Game.maze ||
+                game == Game.lights ||
+                game == Game.signal)
               Text('${d['moves']} langkah'),
             if (game == Game.logic)
               Text(
                 '${s.questions.where((q) => q['revealed'] == true).length} petunjuk dipakai',
               ),
+            if (game == Game.crossword || game == Game.signal) Text(s.progress),
             if (game == Game.memory) Text('${s.score} dari 5 pola selesai'),
             if (game == Game.differences)
               Text('${s.progress} · ${3 - d['hints']} petunjuk dipakai'),
@@ -850,7 +1059,12 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
                     : 'Batas 20 detik per kata terlewati. Tidak ada hadiah.',
               )
             else if (recordBest)
-              const Text('★ Rekor baru', style: TextStyle(color: mint)),
+              const Text('★ Rekor baru', style: TextStyle(color: mint))
+            else
+              Text(
+                'Rekor · ${p.recordText(game, game.levels[s.level])}',
+                style: const TextStyle(color: mint),
+              ),
             if (!s.failed)
               Text(
                 '+$xp XP    +$goldAmount Gold',
@@ -871,7 +1085,7 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
         ),
         Text(s.current['example']),
       ],
-      button('Main lagi', () => leave('again')),
+      if (game != Game.color) button('Main lagi', () => leave('again')),
       const SizedBox(height: 10),
       OutlinedButton(onPressed: leave, child: const Text('Beranda')),
       TextButton(onPressed: () => leave('shop'), child: const Text('Ke toko')),
@@ -881,8 +1095,12 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: Icon(
-              q['given'] == q['a'] ? Icons.check_circle : Icons.cancel,
-              color: q['given'] == q['a'] ? mint : Colors.redAccent,
+              (q['correct'] ?? (q['given'] == q['a']))
+                  ? Icons.check_circle
+                  : Icons.cancel,
+              color: (q['correct'] ?? (q['given'] == q['a']))
+                  ? mint
+                  : Colors.redAccent,
             ),
             title: Text('${q['q']} ${q['reading'] ?? ''}'),
             subtitle: Text(
@@ -907,7 +1125,10 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
     ),
   );
   List<Widget> pausePanel() => [
-    const Icon(Icons.pause_circle_filled, size: 60, color: mint),
+    const Center(
+      child: CustomPaint(size: Size(108, 32), painter: LogiqMark('JEDA')),
+    ),
+    const SizedBox(height: 12),
     const Center(child: Text('Permainan dijeda', style: heading)),
     const SizedBox(height: 12),
     Center(child: Text(s.progress, textAlign: TextAlign.center)),
@@ -972,38 +1193,44 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
             constraints: BoxConstraints(
               maxWidth: game == Game.differences
                   ? 950
-                  : (game == Game.maze || game == Game.memory)
+                  : (game == Game.memory)
                   ? (MediaQuery.sizeOf(context).height - 285).clamp(
                       288.0,
                       500.0,
                     )
                   : 500,
             ),
-            child: ListView(
-              controller: scroll,
-              padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
-              children: [
-                Text(
-                  game.levels[s.level].toUpperCase(),
-                  style: label.copyWith(color: accents[game.index]),
-                ),
-                const SizedBox(height: 10),
-                if (s.done)
-                  ...result()
-                else if (paused)
-                  ...pausePanel()
-                else
-                  ...switch (game) {
-                    Game.differences => [ScenePair(s, act)],
-                    Game.memory => [MemoryBoard(s, act, () => running)],
-                    Game.color => colors(),
-                    Game.sudoku => sudoku(),
-                    Game.maze => labyrinth(),
-                    Game.chain => chain(),
-                    _ => quiz(),
-                  },
-              ],
-            ),
+            child: game == Game.maze && !s.done && !paused
+                ? LayoutBuilder(builder: labyrinth)
+                : SingleChildScrollView(
+                    controller: scroll,
+                    padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          game.levels[s.level].toUpperCase(),
+                          style: label.copyWith(color: accents[game.index]),
+                        ),
+                        const SizedBox(height: 10),
+                        if (s.done)
+                          ...result()
+                        else if (paused)
+                          ...pausePanel()
+                        else
+                          ...switch (game) {
+                            Game.differences => [ScenePair(s, act)],
+                            Game.memory => [MemoryBoard(s, act, () => running)],
+                            Game.color => colors(),
+                            Game.sudoku => sudoku(),
+                            Game.lights || Game.signal => circuits(),
+                            Game.crossword => [CrosswordView(s, act)],
+                            Game.chain => chain(),
+                            _ => quiz(),
+                          },
+                      ],
+                    ),
+                  ),
           ),
         ),
       ),

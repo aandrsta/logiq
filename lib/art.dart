@@ -5,12 +5,13 @@ import 'package:material_ui/material_ui.dart';
 
 import 'games.dart';
 
-const ink = Color(0xff10132a),
-    panel = Color(0xff212648),
-    mint = Color(0xff69f3ce),
+const ink = Color(0xff141518),
+    panel = Color(0xff25272b),
+    mint = Color(0xff91eed6),
+    violet = Color(0xffc3b4fc),
     gold = Color(0xffffce63),
-    soft = Color(0xffbec4e6),
-    paper = Color(0xfffff7eb);
+    soft = Color(0xffc2c6cd),
+    paper = Color(0xfff5f6f7);
 const accents = [
   mint,
   Color(0xffff93c4),
@@ -22,6 +23,9 @@ const accents = [
   Color(0xffffd876),
   Color(0xff79eaff),
   Color(0xffff91db),
+  gold,
+  violet,
+  mint,
 ];
 const heading = TextStyle(
   fontSize: 20,
@@ -118,7 +122,7 @@ class GameTile extends StatelessWidget {
                           saved
                               ? Icons.bookmark_rounded
                               : Icons.play_circle_rounded,
-                          color: saved ? gold : c,
+                          color: soft,
                           size: 22,
                           semanticLabel: saved ? 'Tersimpan' : 'Pilih level',
                         ),
@@ -135,10 +139,10 @@ class GameTile extends StatelessWidget {
                 children: [
                   Text(
                     game.title,
-                    style: heading.copyWith(fontSize: 16, letterSpacing: -.4),
+                    style: heading.copyWith(fontSize: 15, letterSpacing: -.45),
                   ),
                   Text(
-                    saved ? 'Lanjutkan' : description,
+                    description,
                     style: TextStyle(
                       color: saved ? gold : c,
                       fontSize: 13,
@@ -151,7 +155,7 @@ class GameTile extends StatelessWidget {
           ],
         ),
         padding: const EdgeInsets.all(7),
-        color: Color.lerp(panel, c, .045)!,
+        color: panel,
         tap: onTap,
       ),
     );
@@ -165,18 +169,30 @@ class _Island extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final p = Paint()..isAntiAlias = false;
     final w = size.width;
-    for (int y = 0; y < 80; y += 4) {
+    canvas.drawRect(
+      Offset.zero & size,
+      p..color = Color.lerp(ink, accent, .1)!,
+    );
+    for (int x = 0; x < w; x += 14) {
       canvas.drawRect(
-        Rect.fromLTWH(0, y.toDouble(), w, 4),
-        p..color = Color.lerp(ink, accent, .09 + y / 215)!,
+        Rect.fromLTWH(x.toDouble(), 0, 1, 80),
+        p..color = accent.withValues(alpha: .07),
       );
+    }
+    for (int y = 0; y < 80; y += 14) {
+      canvas.drawRect(Rect.fromLTWH(0, y.toDouble(), w, 1), p);
     }
     void block(double x, double y, double a, double b, Color c) => canvas
         .drawRect(Rect.fromLTWH(x.roundToDouble(), y, a, b), p..color = c);
-    for (final x in [0.0, w - 26]) {
-      final y = x == 0 ? 36.0 : 50.0;
-      block(x, y, 32, 4, soft.withValues(alpha: .25));
-      block(x + 7, y - 4, 13, 4, soft.withValues(alpha: .25));
+    for (int i = 0; i < 3; i++) {
+      block(0, 70 - i * 5, 12 + i * 6, 2, accent.withValues(alpha: .45));
+      block(
+        w - 12 - i * 6,
+        70 - i * 5,
+        12 + i * 6,
+        2,
+        accent.withValues(alpha: .45),
+      );
     }
     for (final (x, y) in [(w * .14, 17.0), (w * .77, 34.0), (w * .23, 51.0)]) {
       block(x - 3, y, 8, 2, paper);
@@ -269,18 +285,32 @@ class _PortraitState extends State<Portrait>
 }
 
 class LogiqMark extends CustomPainter {
-  static const glyphs = [
-    [16, 16, 16, 16, 16, 16, 31],
-    [14, 17, 17, 17, 17, 17, 14],
-    [15, 16, 16, 23, 17, 17, 15],
-    [31, 4, 4, 4, 4, 4, 31],
-    [14, 17, 17, 17, 21, 18, 13],
-  ];
+  final String title;
+  const LogiqMark([this.title = 'LOGIQ']);
+  static const glyphs = {
+    'L': [16, 16, 16, 16, 16, 16, 31],
+    'O': [14, 17, 17, 17, 17, 17, 14],
+    'G': [15, 16, 16, 23, 17, 17, 15],
+    'I': [31, 4, 4, 4, 4, 4, 31],
+    'Q': [14, 17, 17, 17, 21, 18, 13],
+    'J': [7, 2, 2, 2, 2, 18, 12],
+    'E': [31, 16, 16, 30, 16, 16, 31],
+    'D': [30, 17, 17, 17, 17, 17, 30],
+    'A': [14, 17, 17, 31, 17, 17, 17],
+    'H': [17, 17, 17, 31, 17, 17, 17],
+    'S': [15, 16, 16, 14, 1, 1, 30],
+    'T': [31, 4, 4, 4, 4, 4, 4],
+    'K': [17, 18, 20, 24, 20, 18, 17],
+    'P': [30, 17, 17, 30, 16, 16, 16],
+    'R': [30, 17, 17, 30, 20, 18, 17],
+    'F': [31, 16, 16, 30, 16, 16, 16],
+  };
   @override
   void paint(Canvas canvas, Size size) {
-    final pixel = size.width / 34;
+    final pixel = size.width / (title.length * 7 - 1);
     final paint = Paint()..isAntiAlias = false;
-    for (final (letter, rows) in glyphs.indexed) {
+    for (final (letter, rows)
+        in title.split('').map((e) => glyphs[e]!).indexed) {
       for (final (row, mask) in rows.indexed) {
         for (int x = 0; x < 5; x++) {
           if ((mask & (16 >> x)) == 0) continue;
@@ -301,7 +331,7 @@ class LogiqMark extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(LogiqMark oldDelegate) => false;
+  bool shouldRepaint(LogiqMark oldDelegate) => title != oldDelegate.title;
 }
 
 class Pixel extends CustomPainter {
@@ -343,7 +373,7 @@ class Pixel extends CustomPainter {
           0xff123356,
         ],
         'Senja' => [0xff943776, 0xffffad69, 0xffd45170, 0xff943966, 0xff522955],
-        _ => [0xff42348e, 0xfff192a6, 0xff9960b5, 0xff614299, 0xff352b69],
+        _ => [0xff34363f, 0xff989ba6, 0xff676975, 0xff4d515d, 0xff30333b],
       };
       final colors = palette.map(Color.new).toList();
       for (int y = 0; y < h; y++) {
@@ -510,6 +540,29 @@ class Pixel extends CustomPainter {
     }
 
     switch (game) {
+      case Game.lights:
+        for (int i = 0; i < 9; i++) {
+          final a = 2 + 7 * (i % 3), b = 2 + 7 * (i ~/ 3);
+          tile(a, b, 6, 6, i.isOdd || i == 4 ? gold : soft);
+          if (i.isOdd || i == 4) shine(a + 3, b + 3, paper);
+        }
+      case Game.crossword:
+        for (int i = 0; i < 4; i++) {
+          tile(6, 2 + 5 * i, 5, 5, c);
+          tile(1 + 5 * i, 7, 5, 5, i == 1 ? gold : paper);
+        }
+        rect(7, 8, 3, 3, ink);
+        rect(8, 9, 1, 1, gold);
+        shine(17, 16, c);
+      case Game.signal:
+        rect(3, 4, 12, 3, mint);
+        rect(12, 4, 3, 10, mint);
+        rect(7, 11, 7, 3, mint);
+        rect(7, 11, 3, 9, mint);
+        rect(7, 17, 13, 3, mint);
+        tile(1, 2, 7, 7, gold);
+        tile(16, 15, 7, 7, violet);
+        rect(18, 17, 3, 3, paper);
       case Game.logic:
         tile(7, 2, 10, 14, c);
         tile(4, 5, 16, 8, c);
