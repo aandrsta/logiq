@@ -23,6 +23,68 @@ void main() {
     return s;
   }
 
+  testWidgets('Putar cincin satu langkah lalu geser pusat untuk kembali', (
+    t,
+  ) async {
+    t.view.devicePixelRatio = 1;
+    t.view.physicalSize = const Size(390, 844);
+    addTearDown(t.view.reset);
+    final p = player()..state['still'] = false;
+    await t.pumpWidget(Logiq(p));
+    Offset icon(String id) => t.getCenter(find.byKey(ValueKey('dial-$id')));
+    final top = icon('math');
+    final center = (top + icon('guess')) / 2;
+    await t.dragFrom(top, icon('memory') - top);
+    await t.pumpAndSettle();
+    expect(find.text('Lampu Logika'), findsOneWidget);
+    expect((icon('lights') - top).distance, lessThan(1));
+    await t.dragFrom(center, const Offset(120, 0));
+    await t.pumpAndSettle();
+    expect(find.text('Math Quiz'), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('Roda, kategori dan daftar berbagi pilihan game', (t) async {
+    t.view.devicePixelRatio = 1;
+    t.view.physicalSize = const Size(390, 844);
+    addTearDown(t.view.reset);
+    await t.pumpWidget(Logiq(player()));
+    expect(find.text('Pemain'), findsNothing);
+    for (final page in ['Beranda', 'Toko', 'Profil']) {
+      expect(find.text(page), findsNothing);
+      expect(
+        t.getSize(find.bySemanticsLabel(page)).height,
+        greaterThanOrEqualTo(48),
+      );
+    }
+    expect(find.text('Math Quiz'), findsOneWidget);
+    await t.tap(find.byKey(const ValueKey('dial-lights')));
+    await t.pumpAndSettle();
+    expect(find.text('Lampu Logika'), findsOneWidget);
+    await t.tap(find.byTooltip('Game sebelumnya'));
+    await t.pumpAndSettle();
+    expect(find.text('Math Quiz'), findsOneWidget);
+    await t.tap(find.text('Angka'));
+    await t.pumpAndSettle();
+    expect(find.byKey(const ValueKey('dial-lights')), findsNothing);
+    await t.tap(find.byTooltip('Pilih game acak'));
+    await t.pumpAndSettle();
+    expect(find.text('Sudoku'), findsOneWidget);
+    for (final label in ['Daftar', 'Roda']) {
+      await t.tap(find.text(label));
+      await t.pumpAndSettle();
+    }
+    for (final page in ['Profil', 'Beranda']) {
+      await t.tap(find.bySemanticsLabel(page));
+      await t.pumpAndSettle();
+    }
+    expect(find.text('Sudoku'), findsOneWidget);
+    await t.tap(find.text('Main'));
+    await t.pumpAndSettle();
+    expect(find.text(Game.sudoku.help), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+  });
+
   testWidgets('Putar ulang dari awal, blokir input dan jaga jawaban parsial', (
     t,
   ) async {
@@ -182,7 +244,7 @@ void main() {
       await t.pumpWidget(Logiq(player()));
       await t.pumpAndSettle();
       for (final page in ['Toko', 'Profil', 'Beranda']) {
-        await t.tap(find.text(page));
+        await t.tap(find.bySemanticsLabel(page));
         await t.pumpAndSettle();
         await t.fling(
           find.byType(ListView).first,

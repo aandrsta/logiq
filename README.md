@@ -8,13 +8,15 @@ Tampilan Logiq memadukan panel putih, latar abu-abu, dan ilustrasi perak. Pratin
 
 | Beranda | Toko | Profil |
 | --- | --- | --- |
-| ![Katalog permainan](docs/screens/silver-beranda.png) | ![Katalog kosmetik](docs/screens/silver-toko.png) | ![Profil dan pencapaian](docs/screens/silver-profil.png) |
+| ![Roda permainan](docs/screens/silver-beranda.png) | ![Ruang coba](docs/screens/silver-toko.png) | ![Profil dan pencapaian](docs/screens/silver-profil.png) |
 
 Lihat juga [Math Quiz](docs/screens/silver-kuis.png) dan [Cari Perbedaan](docs/screens/silver-perbedaan.png).
 
 ## Bermain
 
-Pilih kategori dan kartu permainan di Beranda. Setiap kartu membuka contoh, tujuan dan pilihan tingkat. Ubah nama, foto, badge dan pengaturan di Profil. Gunakan Gold untuk membeli kosmetik di Toko.
+Putar cincin di Beranda, ketuk ikon game, atau geser bagian tengah roda. Gunakan panah untuk pindah satu game dan tombol acak untuk memilih game lain dalam kategori yang sama. Ketuk **Main** untuk melihat contoh dan memilih tingkat. Tombol **Daftar** menampilkan pilihan dalam bentuk daftar.
+
+Di **Profil**, ketuk medali untuk melihat syarat atau menyematkan badge yang sudah diraih. Rekor dan pengaturan ada di tab masing-masing. Di **Toko**, ketuk item untuk mencobanya sebelum membeli dengan Gold.
 
 | Permainan | Tujuan | Rekor per tingkat |
 | --- | --- | --- |
@@ -33,7 +35,7 @@ Untuk game baru, setiap 1 Gold disertai 2 XP. Teka-teki Logika memberi 5 Gold da
 ## Sesi dan penyimpanan
 
 - **Jeda** atau Back menghentikan waktu dan interaksi. Kehilangan fokus, mengunci layar dan berpindah aplikasi juga menjeda. Ketuk **Lanjutkan** untuk bermain lagi. Contoh Ingat Pola diulang dari awal jika terputus. Jawaban parsial tetap ada saat Giliranmu.
-- **Simpan & keluar** menyimpan satu ronde per game. Tunggu hingga kembali ke Beranda. Jika penulisan gagal, coba lagi di layar jeda. Kartu teratas menampilkan simpanan terakhir. Kartu setiap game membuka simpanan lain.
+- **Simpan & keluar** menyimpan satu ronde per game. Tunggu hingga kembali ke Beranda. Jika penulisan gagal, coba lagi di layar jeda. Roda menandai game yang punya simpanan. Pilih ikonnya lalu ketuk **Lanjutkan**, atau gunakan tombol putar di **Daftar**.
 - **Lanjutkan** dari Beranda mengonsumsi simpanan setelah transaksi berhasil. Untuk mempertahankan ronde setelah aplikasi ditutup lagi, pilih **Simpan & keluar** lagi.
 - **Akhiri sesi** meminta konfirmasi lalu membuang ronde tanpa hadiah. Menutup task dari Recent Apps, force-stop dan kematian proses juga mengakhiri ronde sementara. Simpanan game lain tidak terpengaruh.
 - **Pemulihan versi lama** menampilkan ronde lama yang valid secara terpisah. Pilih Simpan atau Buang per ronde. Satu ronde rusak dilewati tanpa mereset profil. Badge Penjelajah lama tetap dimiliki. Pemain baru perlu menyelesaikan 10 game.

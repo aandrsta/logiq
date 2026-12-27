@@ -198,7 +198,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Akhiri'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Profil'));
+    await tester.tap(find.bySemanticsLabel('Profil'));
     await tester.pumpAndSettle();
     expect(find.text('Edit nama'), findsOneWidget);
   });
@@ -229,7 +229,7 @@ void main() {
     p.state['still'] = true;
     await tester.pumpWidget(Logiq(p));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Toko'));
+    await tester.tap(find.bySemanticsLabel('Toko'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Baret stroberi'));
     await tester.pumpAndSettle();

@@ -105,7 +105,7 @@ class _MemoryBoardState extends State<MemoryBoard> {
                           ? graphite
                           : panel,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(15),
+                        borderRadius: controlRadius,
                         side: BorderSide(
                           width: lit ? 4 : 1,
                           color: lit ? steel : line,

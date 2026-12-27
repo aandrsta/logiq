@@ -52,7 +52,7 @@ Widget lightTile(int i, bool on, VoidCallback? tap) => Semantics(
   child: Material(
     color: on ? panel : graphite,
     shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: controlRadius,
       side: BorderSide(
         color: tap == null
             ? silver
@@ -91,7 +91,7 @@ class SignalTile extends StatelessWidget {
     final c = active ? panel : soft;
     return Material(
       color: active ? graphite : silver,
-      borderRadius: BorderRadius.circular(9),
+      borderRadius: controlRadius,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: tap,
@@ -175,7 +175,7 @@ class CrosswordView extends StatelessWidget {
                     : panel
               : silver,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(6),
+            borderRadius: controlRadius,
             side: BorderSide(color: active ? ink : line, width: active ? 2 : 1),
           ),
           clipBehavior: Clip.antiAlias,

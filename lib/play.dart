@@ -658,7 +658,7 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
     final wide = box.maxWidth >= 440 && box.maxHeight < 460;
     final double side = box.maxHeight < (wide ? 200 : 450) ? 48 : 56;
     const gap = 12.0;
-    final pad = side * 3 + gap * 2;
+    final padHeight = side * 2 + gap;
     Widget arrow(int delta, IconData icon, String title) => SizedBox.square(
       dimension: side,
       child: IconButton.filledTonal(
@@ -670,28 +670,25 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
           backgroundColor: panel,
           foregroundColor: ink,
           highlightColor: silver,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-            side: const BorderSide(color: line),
-          ),
+          side: const BorderSide(color: line),
         ),
       ),
     );
     final controls = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        arrow(-n, Icons.arrow_upward, 'Atas'),
+        arrow(-n, Icons.arrow_upward_rounded, 'Atas'),
         const SizedBox(height: gap),
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            arrow(-1, Icons.arrow_back, 'Kiri'),
-            SizedBox(width: side + 2 * gap),
-            arrow(1, Icons.arrow_forward, 'Kanan'),
+            arrow(-1, Icons.arrow_back_rounded, 'Kiri'),
+            const SizedBox(width: gap),
+            arrow(n, Icons.arrow_downward_rounded, 'Bawah'),
+            const SizedBox(width: gap),
+            arrow(1, Icons.arrow_forward_rounded, 'Kanan'),
           ],
         ),
-        const SizedBox(height: gap),
-        arrow(n, Icons.arrow_downward, 'Bawah'),
       ],
     );
     final status = SizedBox(
@@ -795,8 +792,10 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
         },
       ),
     );
+    // Share spare vertical space below the controls once the board is full width.
+    final extra = (box.maxHeight - box.maxWidth - padHeight - 72).clamp(0, 180);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+      padding: EdgeInsets.fromLTRB(12, 0, 12, 8 + extra / 3),
       child: Column(
         children: [
           status,
@@ -808,7 +807,7 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
             )
           else ...[
             board,
-            SizedBox(height: (box.maxHeight - pad - 230).clamp(6, 22)),
+            SizedBox(height: (box.maxHeight - padHeight - 230).clamp(6, 22)),
             controls,
           ],
         ],

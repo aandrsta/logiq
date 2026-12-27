@@ -206,7 +206,7 @@ void main() {
     const Size(412, 700),
     const Size(640, 320),
   ]) {
-    testWidgets('D-pad $size, tengah dan sela kosong, satu langkah', (t) async {
+    testWidgets('Labirin $size, panah berbentuk T terbalik', (t) async {
       t.view.devicePixelRatio = 1;
       t.view.physicalSize = size;
       t.platformDispatcher.textScaleFactorTestValue = 1.6;
@@ -222,15 +222,19 @@ void main() {
       expect(up.width, inInclusiveRange(48, 56));
       expect(up.height, up.width);
       expect(up.center.dx, down.center.dx);
-      expect(left.center.dy, right.center.dy);
+      expect(left.center.dy, down.center.dy);
+      expect(right.center.dy, down.center.dy);
+      expect(down.left - left.right, inInclusiveRange(12, 16));
+      expect(right.left - down.right, inInclusiveRange(12, 16));
+      expect(down.top - up.bottom, inInclusiveRange(12, 16));
       expect(down.bottom, lessThanOrEqualTo(size.height));
       expect(t.getRect(find.byType(InteractiveViewer)).top, greaterThan(0));
-      final center = Offset(up.center.dx, left.center.dy);
-      expect(down.top - left.bottom, inInclusiveRange(12, 16));
       for (final p in [
-        center,
-        Offset(center.dx, down.top - 5),
-        Offset(right.left - 5, center.dy),
+        Offset(left.center.dx, up.center.dy),
+        Offset(right.center.dx, up.center.dy),
+        Offset(down.center.dx, down.top - 5),
+        Offset(down.left - 5, down.center.dy),
+        Offset(right.left - 5, down.center.dy),
       ]) {
         await t.tapAt(p);
         await t.pump();
@@ -239,6 +243,10 @@ void main() {
       await t.tapAt(s.tiles[0] & 1 != 0 ? right.center : down.center);
       await t.pump();
       expect(s.data['moves'], 1);
+      await t.tapAt(s.index == 1 ? left.center : up.center);
+      await t.pump();
+      expect(s.index, 0);
+      expect(s.data['moves'], 2);
       await t.pumpWidget(const SizedBox());
     });
   }

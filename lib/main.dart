@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import 'art.dart';
 import 'catalog.dart';
 import 'games.dart';
+import 'game_selector.dart';
 import 'player.dart';
 import 'play.dart';
 import 'puzzle_views.dart';
@@ -79,6 +80,13 @@ class _HomeState extends State<Home> {
   Player get p => widget.player;
   int page = 0;
   String filter = 'Semua', category = 'Semua';
+  bool listMode = false;
+  late Game selected = Game.catalog.firstWhere(
+    (g) => g.name == p.active.keys.where((k) => k != 'color').lastOrNull,
+    orElse: () => Game.catalog.first,
+  );
+  String profileTab = 'Pencapaian';
+  String badge = badges.keys.first;
   String? trial;
   bool closet = false;
   final scroll = ScrollController();
@@ -199,9 +207,9 @@ class _HomeState extends State<Home> {
                   padding: const EdgeInsets.only(top: 8),
                   child: Material(
                     color: panel,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(18),
-                      side: const BorderSide(color: silver),
+                    shape: const RoundedRectangleBorder(
+                      borderRadius: controlRadius,
+                      side: BorderSide(color: silver),
                     ),
                     clipBehavior: Clip.antiAlias,
                     child: ListTile(
@@ -281,132 +289,13 @@ class _HomeState extends State<Home> {
     if (result == 'again') await choose(game, false);
   }
 
-  Widget hero({bool profile = false, Data? preview}) {
-    final (lv, xp, need) = p.progress;
-    final wear = preview ?? p.wear;
-    return Material(
-      color: ink,
-      clipBehavior: Clip.antiAlias,
-      borderRadius: BorderRadius.circular(24),
-      child: InkWell(
-        onTap: page == 0 ? () => select(2) : null,
-        child: CustomPaint(
-          painter: Orbit(wear['Banner']),
-          child: LayoutBuilder(
-            builder: (context, box) {
-              final compact =
-                  box.maxWidth < 330 ||
-                  MediaQuery.textScalerOf(context).scale(14) > 18;
-              return Padding(
-                padding: EdgeInsets.fromLTRB(
-                  compact ? 10 : 16,
-                  profile ? 24 : 17,
-                  box.maxWidth * (compact ? .33 : .39),
-                  profile ? 24 : 17,
-                ),
-                child: Row(
-                  children: [
-                    Portrait(
-                      wear,
-                      photo: profile ? p.state['photo'] : null,
-                      still: p.state['still'],
-                      size: compact
-                          ? 58
-                          : profile
-                          ? 78
-                          : 68,
-                    ),
-                    SizedBox(width: compact ? 7 : 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'LEVEL $lv',
-                            style: label.copyWith(
-                              color: silver,
-                              fontSize: 11,
-                              letterSpacing: 1.8,
-                            ),
-                          ),
-                          Text(
-                            p.state['name'],
-                            style: heading.copyWith(color: panel, fontSize: 22),
-                          ),
-                          const SizedBox(height: 9),
-                          LinearProgressIndicator(
-                            minHeight: 4,
-                            value: xp / need,
-                            color: panel,
-                            backgroundColor: Colors.white24,
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          const SizedBox(height: 5),
-                          Text(
-                            '$xp / $need XP${profile ? '\nSisa ${need - xp} XP' : ''}',
-                            style: const TextStyle(
-                              color: silver,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            },
-          ),
-        ),
-      ),
-    );
-  }
+  void changeGame(Game game) => setState(() => selected = game);
 
-  Widget choices(
-    Iterable<String> tags,
-    String selected,
-    ValueChanged<String> change,
-  ) => SingleChildScrollView(
-    scrollDirection: Axis.horizontal,
-    child: Row(
-      children: [
-        for (final t in tags)
-          Padding(
-            padding: const EdgeInsets.only(right: 6),
-            child: ChoiceChip(
-              shape: const StadiumBorder(),
-              side: BorderSide.none,
-              padding: EdgeInsets.symmetric(
-                horizontal: MediaQuery.sizeOf(context).width < 360 ? 1 : 4,
-                vertical: 6,
-              ),
-              labelPadding: const EdgeInsets.symmetric(horizontal: 6),
-              showCheckmark: false,
-              backgroundColor: silver,
-              selectedColor: ink,
-              labelStyle: TextStyle(
-                fontSize: MediaQuery.sizeOf(context).width < 360 ? 12 : 13,
-                color: t == selected ? panel : graphite,
-                fontWeight: FontWeight.w600,
-              ),
-              label: Text(t),
-              selected: selected == t,
-              onSelected: (_) => setState(() => change(t)),
-            ),
-          ),
-      ],
-    ),
-  );
-  List<Widget> home() {
+  List<Widget> home(double height) {
     final games = Game.catalog
         .where((g) => filter == 'Semua' || g.category == filter)
         .toList();
-    final last = p.active.isEmpty
-        ? null
-        : Game.values.byName(p.active.keys.last);
     return [
-      hero(),
       if (p.damaged > 0)
         Text(
           'Sesi rusak dilewati (${p.damaged}). Kamu bisa mulai lagi dari katalog.',
@@ -507,76 +396,58 @@ class _HomeState extends State<Home> {
           ),
         ),
       ],
-      if (last != null && last != Game.color) ...[
-        const SizedBox(height: 16),
-        Box(
-          Row(
-            children: [
-              GameIcon(last, size: 44),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Lanjutkan · ${last.title}',
-                      style: const TextStyle(
-                        color: ink,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    Text(
-                      '${last.levels[p.active[last.name]['level']]} · ${Round(p.active[last.name]).progress}',
-                    ),
-                  ],
-                ),
-              ),
-              const Icon(Icons.chevron_right),
-            ],
-          ),
-          tap: () => launch(last, resume: true),
-        ),
-      ],
-      const SizedBox(height: 23),
-      Row(
-        children: [
-          const Expanded(child: Text('Pilih permainan', style: heading)),
-          Text('${games.length} GAME', style: label.copyWith(fontSize: 11)),
-        ],
-      ),
-      const SizedBox(height: 6),
-      choices(
+      SectionTabs(
         ['Semua', ...Game.catalog.map((g) => g.category).toSet()],
         filter,
-        (v) => filter = v,
+        (v) => setState(() {
+          filter = v;
+          if (v != 'Semua' && selected.category != v) {
+            selected = Game.catalog.firstWhere((g) => g.category == v);
+          }
+        }),
       ),
-      const SizedBox(height: 9),
-      LayoutBuilder(
-        builder: (context, box) {
-          final target = MediaQuery.textScalerOf(context).scale(138);
-          final columns = ((box.maxWidth + 12) / (target + 12)).floor().clamp(
-            1,
-            4,
-          );
-          final width = (box.maxWidth - 12 * (columns - 1)) / columns;
-          return Wrap(
-            spacing: 12,
-            runSpacing: 12,
-            children: [
-              for (final g in games)
-                SizedBox(
-                  width: width,
-                  child: GameTile(
-                    g,
-                    g.tagline,
-                    p.active.containsKey(g.name),
-                    () => launch(g),
-                  ),
-                ),
-            ],
-          );
-        },
-      ),
+      if (listMode)
+        for (final g in games)
+          DecoratedBox(
+            decoration: const BoxDecoration(
+              border: Border(bottom: BorderSide(color: silver)),
+            ),
+            child: ListTile(
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 4,
+                vertical: 5,
+              ),
+              leading: GameIcon(g, size: 48),
+              title: Text(g.title, style: heading.copyWith(fontSize: 18)),
+              subtitle: Text(g.tagline),
+              trailing: p.active.containsKey(g.name)
+                  ? IconButton(
+                      tooltip: 'Lanjutkan · ${g.title}',
+                      icon: const Icon(Icons.play_circle_filled_rounded),
+                      onPressed: () {
+                        changeGame(g);
+                        launch(g, resume: true);
+                      },
+                    )
+                  : const Icon(Icons.north_east_rounded, size: 19),
+              onTap: () {
+                changeGame(g);
+                launch(g);
+              },
+            ),
+          )
+      else
+        GameSelector(
+          height: height - 48,
+          games: games,
+          value: selected,
+          saved: p.active.keys.toSet(),
+          select: changeGame,
+          open: () => launch(selected),
+          resume: p.active.containsKey(selected.name)
+              ? () => launch(selected, resume: true)
+              : null,
+        ),
     ];
   }
 
@@ -597,6 +468,137 @@ class _HomeState extends State<Home> {
     }
   }
 
+  Widget itemAction(String id) {
+    final owned = p.owned.contains(id), item = shop[id]!;
+    return FilledButton(
+      style: FilledButton.styleFrom(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+      ),
+      onPressed: owned
+          ? () {
+              trial = null;
+              update(p.equip(id));
+            }
+          : p.gold >= item.cost
+          ? () => purchase(id)
+          : null,
+      child: Text(
+        owned ? (p.wear[item.slot] == id ? 'Lepas' : 'Pasang') : 'Beli',
+      ),
+    );
+  }
+
+  Widget displayAvatar(Data wear, {bool profile = false}) {
+    final (lv, xp, need) = p.progress;
+    return LayoutBuilder(
+      builder: (context, box) {
+        final size = (box.maxWidth * .4).clamp(105.0, 176.0);
+        return Row(
+          children: [
+            SizedBox.square(
+              dimension: size,
+              child: Stack(
+                alignment: Alignment.center,
+                fit: StackFit.expand,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.all(7),
+                    child: ClipOval(
+                      child: CustomPaint(
+                        painter: Orbit(wear['Banner']),
+                        child: Align(
+                          alignment: const Alignment(-.64, 0),
+                          child: Portrait(
+                            wear,
+                            size: size * .72,
+                            still: p.state['still'],
+                            photo:
+                                profile ||
+                                    [
+                                      'Bingkai',
+                                      'Efek',
+                                      'Banner',
+                                    ].contains(shop[trial]?.slot)
+                                ? p.state['photo']
+                                : null,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (profile)
+                    CircularProgressIndicator(
+                      value: xp / need,
+                      backgroundColor: line,
+                      color: ink,
+                      strokeWidth: 4,
+                      strokeCap: StrokeCap.round,
+                      semanticsLabel: 'Progres level $lv',
+                    )
+                  else
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(color: line),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 18),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (profile) ...[
+                    Text('LEVEL $lv', style: label),
+                    Text(
+                      p.state['name'],
+                      style: heading.copyWith(fontSize: 28, height: 1.15),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      '$xp / $need XP',
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    Text(
+                      'Sisa ${need - xp} XP',
+                      style: const TextStyle(color: soft),
+                    ),
+                  ] else if (trial == null) ...[
+                    const Text('Ruang coba', style: heading),
+                    const SizedBox(height: 5),
+                    const Text(
+                      'Ketuk item untuk mencobanya di avatar.',
+                      style: TextStyle(color: soft),
+                    ),
+                  ] else ...[
+                    Text(shop[trial]!.slot.toUpperCase(), style: label),
+                    Text(trial!, style: heading),
+                    if (!p.owned.contains(trial))
+                      Text('${shop[trial]!.cost} Gold'),
+                    const SizedBox(height: 6),
+                    Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        itemAction(trial!),
+                        IconButton(
+                          tooltip: 'Tutup pratinjau',
+                          onPressed: () => setState(() => trial = null),
+                          icon: const Icon(Icons.close_rounded, size: 18),
+                        ),
+                      ],
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   List<Widget> store() {
     final wear = {...p.wear, if (trial != null) shop[trial]!.slot: trial};
     final ids = shop.keys.where(
@@ -605,45 +607,44 @@ class _HomeState extends State<Home> {
           (!closet || p.owned.contains(k)),
     );
     return [
-      hero(
-        preview: wear,
-        profile: ['Bingkai', 'Efek', 'Banner'].contains(shop[trial]?.slot),
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: displayAvatar(wear),
       ),
-      if (trial != null)
-        TextButton(
-          onPressed: () => setState(() => trial = null),
-          child: Text('Dicoba · $trial   ×  Tutup'),
-        ),
-      const SizedBox(height: 14),
-      SegmentedButton<bool>(
-        showSelectedIcon: false,
-        style: SegmentedButton.styleFrom(
-          backgroundColor: panel,
-          foregroundColor: soft,
-          selectedBackgroundColor: ink,
-          selectedForegroundColor: panel,
-          side: const BorderSide(color: silver),
-        ),
-        segments: const [
-          ButtonSegment(value: false, label: Text('Katalog')),
-          ButtonSegment(value: true, label: Text('Lemari')),
+      Row(
+        children: [
+          for (final name in ['Katalog', 'Lemari'])
+            Expanded(
+              child: TextButton(
+                style: TextButton.styleFrom(
+                  backgroundColor: (name == 'Lemari') == closet ? ink : silver,
+                  foregroundColor: (name == 'Lemari') == closet
+                      ? panel
+                      : graphite,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.horizontal(
+                      left: name == 'Katalog' ? controlCorner : Radius.zero,
+                      right: name == 'Lemari' ? controlCorner : Radius.zero,
+                    ),
+                  ),
+                ),
+                onPressed: () => setState(() {
+                  closet = name == 'Lemari';
+                  trial = null;
+                  category = 'Semua';
+                }),
+                child: Text(name),
+              ),
+            ),
         ],
-        selected: {closet},
-        onSelectionChanged: (v) => setState(() {
-          closet = v.first;
-          trial = null;
-          category = 'Semua';
-        }),
       ),
-      const SizedBox(height: 8),
-      choices(
+      SectionTabs(
         ['Semua', ...shop.values.map((v) => v.slot).toSet()],
         category,
-        (v) => category = v,
-      ),
-      const Text(
-        'Ketuk item untuk melihat pratinjau.',
-        style: TextStyle(color: soft),
+        (v) => setState(() {
+          category = v;
+          trial = null;
+        }),
       ),
       if (ids.isEmpty)
         const Padding(
@@ -656,82 +657,60 @@ class _HomeState extends State<Home> {
             final item = shop[id]!,
                 owned = p.owned.contains(id),
                 on = p.wear[item.slot] == id;
-            return Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: Box(
-                Row(
-                  children: [
-                    if (MediaQuery.sizeOf(context).width >= 350 &&
-                        MediaQuery.textScalerOf(context).scale(14) < 19) ...[
-                      if (item.slot == 'Banner')
-                        ClipOval(
-                          child: CustomPaint(
-                            size: const Size.square(52),
-                            painter: Orbit(id),
-                          ),
-                        )
-                      else
-                        Portrait(
-                          {...p.wear, item.slot: id},
-                          still: true,
-                          size: 54,
-                        ),
-                      const SizedBox(width: 10),
-                    ],
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            '${item.slot} · ${on
-                                ? 'Terpasang'
-                                : owned
-                                ? 'Dimiliki'
-                                : trial == id
-                                ? 'Dicoba'
-                                : 'Katalog'}',
-                            style: label.copyWith(
-                              color: on ? ink : soft,
-                              letterSpacing: .2,
-                            ),
-                          ),
-                          Text(
-                            id,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 16,
-                            ),
-                          ),
-                          if (!owned)
-                            Text(
-                              '${item.cost} Gold · ${p.gold < item.cost ? 'Kurang ${item.cost - p.gold}' : 'Sisa ${p.gold - item.cost}'}',
-                              style: const TextStyle(color: graphite),
-                            ),
-                        ],
-                      ),
-                    ),
-                    FilledButton(
-                      style: FilledButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 14),
-                      ),
-                      onPressed: owned
-                          ? () {
-                              trial = null;
-                              update(p.equip(id));
-                            }
-                          : p.gold >= item.cost
-                          ? () => purchase(id)
-                          : null,
-                      child: Text(owned ? (on ? 'Lepas' : 'Pasang') : 'Beli'),
-                    ),
-                  ],
-                ),
-                color: trial == id ? silver : panel,
-                padding: const EdgeInsets.all(13),
-                tap: () {
+            return Ink(
+              decoration: BoxDecoration(
+                color: id == trial ? panel : Colors.transparent,
+                border: const Border(bottom: BorderSide(color: line)),
+              ),
+              child: InkWell(
+                onTap: () {
                   setState(() => trial = id);
                   scroll.jumpTo(0);
                 },
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 13,
+                    horizontal: 4,
+                  ),
+                  child: Row(
+                    children: [
+                      if (MediaQuery.textScalerOf(context).scale(14) < 19) ...[
+                        if (item.slot == 'Banner')
+                          ClipOval(
+                            child: CustomPaint(
+                              size: const Size.square(50),
+                              painter: Orbit(id),
+                            ),
+                          )
+                        else
+                          Portrait(
+                            {...p.wear, item.slot: id},
+                            still: true,
+                            size: 50,
+                          ),
+                        const SizedBox(width: 12),
+                      ],
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(id, style: heading.copyWith(fontSize: 17)),
+                            Text(
+                              on
+                                  ? 'Terpasang'
+                                  : owned
+                                  ? 'Dimiliki'
+                                  : '${item.cost} Gold${p.gold < item.cost ? ' · Kurang ${item.cost - p.gold}' : ''}',
+                              style: const TextStyle(color: soft, fontSize: 13),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      itemAction(id),
+                    ],
+                  ),
+                ),
               ),
             );
           },
@@ -791,7 +770,10 @@ class _HomeState extends State<Home> {
   }
 
   List<Widget> profile() => [
-    hero(profile: true),
+    Padding(
+      padding: const EdgeInsets.only(top: 14),
+      child: displayAvatar(p.wear, profile: true),
+    ),
     Wrap(
       alignment: WrapAlignment.center,
       children: [
@@ -826,140 +808,155 @@ class _HomeState extends State<Home> {
       ],
     ),
     const SizedBox(height: 16),
-    Text('Pencapaian · ${p.earned.length}/${badges.length}', style: heading),
-    const Text('Sematkan hingga tiga badge.', style: TextStyle(color: soft)),
-    const SizedBox(height: 12),
-    Box(
-      Column(
+    SectionTabs(
+      const ['Pencapaian', 'Rekor', 'Pengaturan'],
+      profileTab,
+      (v) => setState(() => profileTab = v),
+    ),
+    const SizedBox(height: 18),
+    if (profileTab == 'Pencapaian') ...[
+      Row(
         children: [
-          for (final (i, key) in badges.keys.indexed)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: CircleAvatar(
-                backgroundColor: p.earned.containsKey(key) ? ink : mist,
-                child: Icon(
-                  [
-                    Icons.flag,
-                    Icons.star,
-                    Icons.translate,
-                    Icons.explore,
-                    Icons.diamond,
-                    Icons.route,
-                    Icons.bolt,
-                    Icons.lightbulb,
-                    Icons.search,
-                    Icons.grid_view,
-                    Icons.lightbulb_outline,
-                    Icons.abc,
-                    Icons.electrical_services,
-                  ][i],
-                  color: p.earned.containsKey(key) ? panel : soft,
+          Expanded(
+            child: Text(
+              '${p.earned.length} dari ${badges.length} badge',
+              style: heading,
+            ),
+          ),
+          Text(
+            '${p.pins.length} / 3 DISEMATKAN',
+            style: label.copyWith(fontSize: 10, letterSpacing: .6),
+          ),
+        ],
+      ),
+      const SizedBox(height: 12),
+      Box(
+        Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(badge, style: heading.copyWith(fontSize: 18)),
+                  Text(
+                    [
+                      badges[badge],
+                      if (p.earned.containsKey(badge)) p.earned[badge],
+                    ].join(' · '),
+                    style: const TextStyle(color: soft),
+                  ),
+                ],
+              ),
+            ),
+            if (p.earned.containsKey(badge))
+              IconButton(
+                tooltip: p.pins.contains(badge) ? 'Lepas sematan' : 'Sematkan',
+                icon: Icon(
+                  p.pins.contains(badge)
+                      ? Icons.push_pin
+                      : Icons.push_pin_outlined,
                 ),
-              ),
-              title: Text(key),
-              subtitle: Text(
-                [
-                  badges[key],
-                  if (p.earned.containsKey(key)) p.earned[key],
-                ].join(' · '),
-              ),
-              trailing: p.earned.containsKey(key)
-                  ? IconButton(
-                      tooltip: 'Sematkan',
-                      onPressed: () {
-                        if (!p.pins.remove(key)) {
-                          if (p.pins.length >= 3) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text(
-                                  'Lepas satu badge terlebih dahulu.',
-                                ),
-                              ),
-                            );
-                            return;
-                          }
-                          p.pins.add(key);
-                        }
-                        update();
-                      },
-                      icon: Icon(
-                        p.pins.contains(key)
-                            ? Icons.push_pin
-                            : Icons.push_pin_outlined,
+                onPressed: () {
+                  if (!p.pins.remove(badge)) {
+                    if (p.pins.length >= 3) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Lepas satu badge terlebih dahulu.'),
+                        ),
+                      );
+                      return;
+                    }
+                    p.pins.add(badge);
+                  }
+                  update();
+                },
+              )
+            else
+              const Icon(Icons.lock_outline, color: soft, size: 20),
+          ],
+        ),
+      ),
+      const SizedBox(height: 14),
+      Medals(
+        names: badges.keys.toList(),
+        selected: badge,
+        earned: p.earned.keys.toSet(),
+        pinned: p.pins.cast<String>().toSet(),
+        onSelect: (value) => setState(() => badge = value),
+      ),
+    ] else if (profileTab == 'Rekor') ...[
+      const Text('Statistik dan rekor', style: heading),
+      const SizedBox(height: 12),
+      Box(
+        Column(
+          children: [
+            for (final g in [
+              ...Game.catalog,
+              if (p.stats.containsKey('color')) Game.color,
+            ])
+              ExpansionTile(
+                tilePadding: EdgeInsets.zero,
+                leading: GameIcon(g, size: 39),
+                title: Text(
+                  g == Game.color ? 'Color Puzzle · Riwayat' : g.title,
+                ),
+                subtitle: Text(
+                  '${p.stats[g.name]?['count'] ?? 0} sesi selesai',
+                ),
+                children: [
+                  if (p.stats[g.name] == null) const Text('Belum ada rekor.'),
+                  for (final level in g.levels)
+                    if (p.stats[g.name]?[level] != null)
+                      ListTile(
+                        title: Text(level),
+                        subtitle: Text(p.recordText(g, level)),
                       ),
-                    )
-                  : const Icon(Icons.lock_outline),
-            ),
-        ],
+                ],
+              ),
+          ],
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-    ),
-    TextButton.icon(
-      onPressed: () {
-        select(1);
-        setState(() => closet = true);
-      },
-      icon: const Icon(Icons.checkroom),
-      label: Text('Lemari · ${p.owned.length} dari ${shop.length} item'),
-    ),
-    const Text('Statistik dan rekor', style: heading),
-    const SizedBox(height: 12),
-    Box(
-      Column(
-        children: [
-          for (final g in [
-            ...Game.catalog,
-            if (p.stats.containsKey('color')) Game.color,
-          ])
-            ExpansionTile(
-              tilePadding: EdgeInsets.zero,
-              leading: GameIcon(g, size: 39),
-              title: Text(g == Game.color ? 'Color Puzzle · Riwayat' : g.title),
-              subtitle: Text('${p.stats[g.name]?['count'] ?? 0} sesi selesai'),
-              children: [
-                if (p.stats[g.name] == null) const Text('Belum ada rekor.'),
-                for (final level in g.levels)
-                  if (p.stats[g.name]?[level] != null)
-                    ListTile(
-                      title: Text(level),
-                      subtitle: Text(p.recordText(g, level)),
-                    ),
-              ],
-            ),
-        ],
+    ] else ...[
+      TextButton.icon(
+        onPressed: () {
+          select(1);
+          setState(() => closet = true);
+        },
+        icon: const Icon(Icons.checkroom),
+        label: Text('Lemari · ${p.owned.length} dari ${shop.length} item'),
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-    ),
-    const SizedBox(height: 22),
-    const Text('Pengaturan', style: heading),
-    const SizedBox(height: 12),
-    Box(
-      Column(
-        children: [
-          for (final e in {
-            'sound': 'Suara',
-            'haptic': 'Getaran',
-            'still': 'Kurangi animasi',
-            if (p.active.containsKey('color') || p.legacy.containsKey('color'))
-              'assist': 'Pola dan koordinat Color Puzzle',
-          }.entries)
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(e.value),
-              value: p.state[e.key],
-              onChanged: (v) {
-                update(p.setting(e.key, v));
-              },
-            ),
-        ],
+
+      const SizedBox(height: 12),
+      Box(
+        Column(
+          children: [
+            for (final e in {
+              'sound': 'Suara',
+              'haptic': 'Getaran',
+              'still': 'Kurangi animasi',
+              if (p.active.containsKey('color') ||
+                  p.legacy.containsKey('color'))
+                'assist': 'Pola dan koordinat Color Puzzle',
+            }.entries)
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(e.value),
+                value: p.state[e.key],
+                onChanged: (v) {
+                  update(p.setting(e.key, v));
+                },
+              ),
+          ],
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-    ),
-    const SizedBox(height: 14),
-    const Text(
-      'Data hanya tersimpan di perangkat ini. Menghapus data aplikasi akan menghapus progres dan koleksi.',
-      style: TextStyle(color: soft),
-    ),
+      const SizedBox(height: 14),
+      const Text(
+        'Data hanya tersimpan di perangkat ini. Menghapus data aplikasi akan menghapus progres dan koleksi.',
+        style: TextStyle(color: soft),
+      ),
+    ],
   ];
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -979,20 +976,34 @@ class _HomeState extends State<Home> {
               style: heading.copyWith(fontSize: 26),
             ),
       actions: [
-        TextButton.icon(
-          style: TextButton.styleFrom(
-            backgroundColor: panel,
-            minimumSize: const Size(48, 38),
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            side: const BorderSide(color: silver),
+        if (page == 0)
+          TextButton.icon(
+            onPressed: () {
+              setState(() => listMode = !listMode);
+              if (scroll.hasClients) scroll.jumpTo(0);
+            },
+            icon: Icon(
+              listMode
+                  ? Icons.album_outlined
+                  : Icons.format_list_bulleted_rounded,
+            ),
+            label: Text(listMode ? 'Roda' : 'Daftar'),
+          )
+        else
+          TextButton.icon(
+            style: TextButton.styleFrom(
+              backgroundColor: panel,
+              minimumSize: const Size(48, 38),
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              side: const BorderSide(color: silver),
+            ),
+            onPressed: () => select(1),
+            icon: const Icon(Icons.toll_rounded, size: 21),
+            label: Text(
+              '${p.gold} Gold',
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
           ),
-          onPressed: () => select(1),
-          icon: const Icon(Icons.toll_rounded, size: 21),
-          label: Text(
-            '${p.gold} Gold',
-            style: const TextStyle(fontWeight: FontWeight.bold),
-          ),
-        ),
         const SizedBox(width: 16),
       ],
     ),
@@ -1000,14 +1011,21 @@ class _HomeState extends State<Home> {
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 780),
-          child: ListView(
-            controller: scroll,
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 36),
-            children: [
-              if (p.error != null)
-                TextButton(onPressed: () => update(), child: Text(p.error!)),
-              ...[home, store, profile][page](),
-            ],
+          child: LayoutBuilder(
+            builder: (context, box) => ListView(
+              controller: scroll,
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
+              children: [
+                if (p.error != null)
+                  TextButton(onPressed: () => update(), child: Text(p.error!)),
+                if (page == 0)
+                  ...home(box.maxHeight)
+                else if (page == 1)
+                  ...store()
+                else
+                  ...profile(),
+              ],
+            ),
           ),
         ),
       ),
