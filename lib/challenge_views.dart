@@ -69,7 +69,7 @@ class _MemoryBoardState extends State<MemoryBoard> {
           liveRegion: true,
           child: Text(
             turn ? 'Giliranmu' : 'Perhatikan',
-            style: heading.copyWith(color: turn ? mint : gold),
+            style: heading.copyWith(color: turn ? ink : graphite),
           ),
         ),
         Text(
@@ -100,15 +100,15 @@ class _MemoryBoardState extends State<MemoryBoard> {
                     liveRegion: lit,
                     child: Material(
                       color: lit
-                          ? gold
+                          ? ink
                           : selected >= 0
-                          ? mint
+                          ? graphite
                           : panel,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(15),
                         side: BorderSide(
                           width: lit ? 4 : 1,
-                          color: lit ? paper : const Color(0xff565c82),
+                          color: lit ? steel : line,
                         ),
                       ),
                       clipBehavior: Clip.antiAlias,
@@ -127,7 +127,7 @@ class _MemoryBoardState extends State<MemoryBoard> {
                               number > 0 ? '$number' : '·',
                               style: heading.copyWith(
                                 fontSize: 26,
-                                color: number > 0 ? ink : soft,
+                                color: number > 0 ? panel : steel,
                               ),
                             ),
                           ),
@@ -175,7 +175,7 @@ class _ScenePairState extends State<ScenePair> {
     Widget picture(bool second) => AspectRatio(
       aspectRatio: 16 / 9,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(16),
         child: InteractiveViewer(
           transformationController: transform,
           maxScale: 4,
@@ -212,7 +212,7 @@ class _ScenePairState extends State<ScenePair> {
         Text('${s.index + 1}/3  ·  ${s.scene.name}', style: heading),
         Text(
           '${s.found.length}/${s.perScene} ditemukan  ·  ${s.progress}',
-          style: const TextStyle(color: mint),
+          style: const TextStyle(color: ink),
         ),
         const SizedBox(height: 10),
         if (wide)
@@ -248,7 +248,8 @@ class _ScenePairState extends State<ScenePair> {
                       : () => widget.act(() {
                           s.hint();
                           transform.value = Matrix4.identity();
-                          message = 'Bandingkan area emas di kedua gambar.';
+                          message =
+                              'Bandingkan area berbingkai di kedua gambar.';
                         }),
                   icon: const Icon(Icons.lightbulb_outline),
                   label: Text('Petunjuk · ${s.data['hints']}'),
@@ -267,7 +268,7 @@ class _ScenePairState extends State<ScenePair> {
             message.isEmpty
                 ? 'Ketuk salah satu gambar. Cubit untuk zoom.'
                 : message,
-            style: TextStyle(color: message.isEmpty ? soft : gold),
+            style: TextStyle(color: message.isEmpty ? soft : graphite),
           ),
         ),
       ],

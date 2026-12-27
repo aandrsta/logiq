@@ -1,4 +1,4 @@
-import 'dart:ui' show ViewFocusEvent, ViewFocusState;
+import 'dart:ui' show FontFeature, ViewFocusEvent, ViewFocusState;
 import 'dart:async';
 
 import 'package:flutter/gestures.dart' show DragStartBehavior;
@@ -273,7 +273,7 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
           liveRegion: true,
           child: Text(
             feedback.isEmpty ? ' ' : feedback,
-            style: TextStyle(color: feedback.startsWith('✓') ? mint : gold),
+            style: TextStyle(color: feedback.startsWith('✓') ? ink : warning),
           ),
         ),
       ],
@@ -287,15 +287,16 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
     return [
       LinearProgressIndicator(
         value: (s.index + (show ? 1 : 0)) / s.questions.length,
-        minHeight: 6,
+        minHeight: 5,
+        borderRadius: BorderRadius.circular(6),
       ),
-      const SizedBox(height: 20),
+      const SizedBox(height: 16),
       Text(
         'SOAL ${s.index + 1} / ${s.questions.length}     •     ${s.score} BENAR',
         style: label,
       ),
       const SizedBox(height: 12),
-      Box(
+      QuestionCard(
         Column(
           children: [
             const SizedBox(height: 14),
@@ -303,6 +304,7 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
               q['q'],
               textAlign: TextAlign.center,
               style: heading.copyWith(
+                color: panel,
                 fontSize: game == Game.logic
                     ? 17
                     : guess
@@ -316,26 +318,36 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
             ),
             if (game == Game.logic && !show)
               TextButton.icon(
+                style: TextButton.styleFrom(
+                  foregroundColor: silver,
+                  disabledForegroundColor: silver,
+                ),
                 onPressed: q['revealed'] == true
                     ? null
                     : () => act(() => q['revealed'] = true),
                 icon: const Icon(Icons.lightbulb_outline),
                 label: Text(
                   q['revealed'] == true ? q['hint'] : 'Lihat petunjuk',
-                  style: const TextStyle(color: gold),
+                  style: const TextStyle(color: silver),
                 ),
               ),
             if (guess) ...[
               const SizedBox(height: 16),
               Text(
                 s.mask,
-                style: heading.copyWith(color: mint),
+                style: heading.copyWith(color: panel),
                 textAlign: TextAlign.center,
               ),
-              if (!show) ...[Text('${3 - d['tries']} kesempatan')],
+              if (!show) ...[
+                Text(
+                  '${3 - d['tries']} kesempatan',
+                  style: const TextStyle(color: silver),
+                ),
+              ],
             ],
             if ((q['reading'] ?? '') != '')
               TextButton(
+                style: TextButton.styleFrom(foregroundColor: panel),
                 onPressed: () => act(() => reading = !reading),
                 child: Text(reading || show ? q['reading'] : 'Lihat bacaan'),
               ),
@@ -347,7 +359,7 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
       if (show) ...[
         Text(
           d['feedback'] ? 'Benar!' : 'Jawabanmu · ${q['given']}',
-          style: heading.copyWith(color: d['feedback'] ? mint : gold),
+          style: heading.copyWith(color: d['feedback'] ? ink : warning),
         ),
         Text('Jawaban benar · $answer', style: heading),
         if (q['example'] != null)
@@ -379,7 +391,7 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
               ? 'Jika dibantu, bonus jawaban benar turun dari 2 menjadi 1 Gold (4 jadi 2 XP).'
               : 'Bonus benar · 1 Gold dan 2 XP',
           textAlign: TextAlign.center,
-          style: const TextStyle(color: gold, fontSize: 13),
+          style: const TextStyle(color: graphite, fontSize: 13),
         ),
       ] else
         for (final (i, v) in (q['options'] as List).indexed)
@@ -388,7 +400,18 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
             child: Box(
               Row(
                 children: [
-                  Text('ABCD'[i], style: heading.copyWith(color: mint)),
+                  CircleAvatar(
+                    radius: 16,
+                    backgroundColor: mist,
+                    child: Text(
+                      'ABCD'[i],
+                      style: const TextStyle(
+                        color: graphite,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
                   const SizedBox(width: 18),
                   Expanded(
                     child: Text(
@@ -401,6 +424,7 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
                   ),
                 ],
               ),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
               tap: () => act(() {
                 s.answer(v);
                 top();
@@ -438,7 +462,11 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
                 ),
                 TextSpan(
                   text: word[word.length - 1].toUpperCase(),
-                  style: const TextStyle(color: mint),
+                  style: const TextStyle(
+                    color: ink,
+                    decoration: TextDecoration.underline,
+                    decorationThickness: 2,
+                  ),
                 ),
               ],
             ),
@@ -448,7 +476,7 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
       const SizedBox(height: 14),
       Text(
         'Sekarang ketik kata berawalan ${word[word.length - 1].toUpperCase()}',
-        style: const TextStyle(color: mint, fontWeight: FontWeight.bold),
+        style: const TextStyle(color: ink, fontWeight: FontWeight.bold),
       ),
       const SizedBox(height: 8),
       input(true),
@@ -640,11 +668,11 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
         iconSize: 28,
         style: IconButton.styleFrom(
           backgroundColor: panel,
-          foregroundColor: mint,
-          highlightColor: violet,
+          foregroundColor: ink,
+          highlightColor: silver,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
-            side: const BorderSide(color: Color(0xff545962)),
+            side: const BorderSide(color: line),
           ),
         ),
       ),
@@ -680,7 +708,7 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
                     : '${d['moves']} langkah · ideal ${d['best']}',
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
-                  color: feedback.isEmpty ? soft : gold,
+                  color: feedback.isEmpty ? soft : graphite,
                 ),
               ),
             ),
@@ -748,14 +776,12 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
                           ),
                           child: i == s.index
                               ? ColoredBox(
-                                  color: mint.withValues(alpha: .3),
-                                  child: CustomPaint(
-                                    painter: Pixel('avatar', p.wear),
-                                  ),
+                                  color: silver,
+                                  child: CustomPaint(painter: Pilot(p.wear)),
                                 )
                               : i == n * n - 1
                               ? const FittedBox(
-                                  child: Icon(Icons.flag, color: gold),
+                                  child: Icon(Icons.flag, color: graphite),
                                 )
                               : null,
                         );
@@ -794,7 +820,7 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
     final lights = game == Game.lights;
     final lit = lights ? <int>{} : s.lit;
     return [
-      Text(s.progress, style: heading.copyWith(color: mint, fontSize: 18)),
+      Text(s.progress, style: heading.copyWith(color: ink, fontSize: 18)),
       const SizedBox(height: 12),
       grid(
         (i) => Padding(
@@ -838,7 +864,7 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
         ),
       const SizedBox(height: 12),
       Text(
-        lights ? 'Padamkan semua lampu. Satu ketukan membalik pola +.' : 'Putar ubin 90° agar jalur mint dari petir mencapai semua cincin.',
+        lights ? 'Padamkan semua lampu. Satu ketukan membalik pola +.' : 'Putar ubin 90° agar jalur putih dari petir mencapai semua cincin.',
         style: const TextStyle(color: soft),
       ),
     ];
@@ -858,10 +884,8 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
           final int v = s.tiles[i];
           final fixed = d['base'][i] != '0';
           final int notes = d['notes'][i];
-          BorderSide edge(bool major) => BorderSide(
-            width: major ? 1.3 : .4,
-            color: major ? soft : const Color(0xff5a5f68),
-          );
+          BorderSide edge(bool major) =>
+              BorderSide(width: major ? 1.3 : .4, color: major ? soft : line);
           return Semantics(
             button: true,
             selected: selected == i,
@@ -873,13 +897,11 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: conflicts.contains(i)
-                      ? (selected == i
-                            ? const Color(0xffb13854)
-                            : const Color(0xff702542))
+                      ? (selected == i ? const Color(0xff742533) : warning)
                       : selected == i
-                      ? const Color(0xff315f70)
+                      ? ink
                       : selected >= 0 && v != 0 && s.tiles[selected] == v
-                      ? const Color(0xff444850)
+                      ? silver
                       : panel,
                   border: Border(
                     top: edge(i ~/ 9 % 3 == 0),
@@ -896,11 +918,14 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
                             decoration: conflicts.contains(i)
                                 ? TextDecoration.underline
                                 : null,
-                            color: conflicts.contains(i)
-                                ? paper
+                            fontWeight: fixed
+                                ? FontWeight.w800
+                                : FontWeight.w400,
+                            color: conflicts.contains(i) || selected == i
+                                ? panel
                                 : fixed
-                                ? paper
-                                : mint,
+                                ? ink
+                                : soft,
                           ),
                         )
                       : Text(
@@ -908,11 +933,11 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
                             for (int j = 1; j <= 9; j++)
                               '${notes & (1 << j) != 0 ? j : " "}${j % 3 == 0 && j < 9 ? "\n" : ""}',
                           ].join(),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontFamily: 'monospace',
                             fontSize: 9,
                             height: 1,
-                            color: gold,
+                            color: selected == i ? panel : ink,
                           ),
                         ),
                 ),
@@ -937,11 +962,11 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
               conflicts.isNotEmpty
                   ? '⚠ Angka ganda. Ubah atau urungkan.'
                   : !editable
-                  ? 'Pilih sel kosong. Angka putih terkunci.'
+                  ? 'Pilih sel kosong. Angka tebal terkunci.'
                   : note
                   ? 'Catatan aktif · Tandai kandidat.'
                   : 'Baris ${selected ~/ 9 + 1}  ·  Kolom ${selected % 9 + 1}',
-              style: TextStyle(color: conflicts.isNotEmpty ? gold : soft),
+              style: TextStyle(color: conflicts.isNotEmpty ? warning : soft),
             ),
           ),
         ],
@@ -1009,13 +1034,20 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
       ];
     }
     return [
-      const Center(
-        child: CustomPaint(size: Size(136, 32), painter: LogiqMark('HASIL')),
-      ),
-      Icon(
-        s.failed ? Icons.timer_off : Icons.emoji_events,
-        color: gold,
-        size: 70,
+      const Center(child: Text('HASIL', style: label)),
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        child: Center(
+          child: CircleAvatar(
+            radius: 36,
+            backgroundColor: ink,
+            child: Icon(
+              s.failed ? Icons.timer_off_outlined : Icons.emoji_events_outlined,
+              color: panel,
+              size: 40,
+            ),
+          ),
+        ),
       ),
       Center(
         child: Text(
@@ -1059,21 +1091,22 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
                     : 'Batas 20 detik per kata terlewati. Tidak ada hadiah.',
               )
             else if (recordBest)
-              const Text('★ Rekor baru', style: TextStyle(color: mint))
+              const Text('★ Rekor baru', style: TextStyle(color: ink))
             else
               Text(
                 'Rekor · ${p.recordText(game, game.levels[s.level])}',
-                style: const TextStyle(color: mint),
+                style: const TextStyle(color: ink),
               ),
+            if (!s.failed) const Divider(height: 24),
             if (!s.failed)
               Text(
                 '+$xp XP    +$goldAmount Gold',
-                style: heading.copyWith(color: gold),
+                style: heading.copyWith(color: graphite),
               ),
             for (final badge in p.earned.keys.where(
               (k) => !previous.contains(k),
             ))
-              Text('★ $badge', style: const TextStyle(color: mint)),
+              Text('★ $badge', style: const TextStyle(color: ink)),
           ],
         ),
       ),
@@ -1081,7 +1114,7 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
         const SizedBox(height: 16),
         Text(
           'Soal terakhir · ${s.current['a']}',
-          style: const TextStyle(fontWeight: FontWeight.bold, color: mint),
+          style: const TextStyle(fontWeight: FontWeight.bold, color: ink),
         ),
         Text(s.current['example']),
       ],
@@ -1098,9 +1131,7 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
               (q['correct'] ?? (q['given'] == q['a']))
                   ? Icons.check_circle
                   : Icons.cancel,
-              color: (q['correct'] ?? (q['given'] == q['a']))
-                  ? mint
-                  : Colors.redAccent,
+              color: (q['correct'] ?? (q['given'] == q['a'])) ? ink : warning,
             ),
             title: Text('${q['q']} ${q['reading'] ?? ''}'),
             subtitle: Text(
@@ -1117,17 +1148,28 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
 
   Widget clock() => ValueListenableBuilder<int>(
     valueListenable: seconds,
-    builder: (_, v, child) => Text(
-      s.timed
-          ? '$v detik'
-          : '${v ~/ 60}:${(v % 60).toString().padLeft(2, '0')}',
-      style: heading.copyWith(fontSize: 16, color: s.timed ? gold : soft),
+    builder: (_, v, child) => DecoratedBox(
+      decoration: BoxDecoration(
+        color: s.timed ? ink : panel,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        child: Text(
+          s.timed
+              ? '$v detik'
+              : '${v ~/ 60}:${(v % 60).toString().padLeft(2, '0')}',
+          style: heading.copyWith(
+            fontSize: 15,
+            color: s.timed ? panel : graphite,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+      ),
     ),
   );
   List<Widget> pausePanel() => [
-    const Center(
-      child: CustomPaint(size: Size(108, 32), painter: LogiqMark('JEDA')),
-    ),
+    Center(child: GameIcon(game, size: 84)),
     const SizedBox(height: 12),
     const Center(child: Text('Permainan dijeda', style: heading)),
     const SizedBox(height: 12),
@@ -1135,7 +1177,7 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
     if (saveFailed)
       const Text(
         'Gagal menyimpan. Ronde masih di sini.',
-        style: TextStyle(color: gold),
+        style: TextStyle(color: graphite),
       ),
     button('Lanjutkan', busy ? null : resume),
     const SizedBox(height: 10),
@@ -1146,10 +1188,7 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
     ),
     TextButton(
       onPressed: busy ? null : end,
-      child: const Text(
-        'Akhiri sesi',
-        style: TextStyle(color: Color(0xffff9daf)),
-      ),
+      child: const Text('Akhiri sesi', style: TextStyle(color: warning)),
     ),
     const Divider(),
     const Text(
@@ -1169,7 +1208,7 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
       appBar: AppBar(
         leading: IconButton(
           tooltip: 'Kembali',
-          icon: const Icon(Icons.arrow_back),
+          icon: const Icon(Icons.arrow_back_rounded),
           onPressed: s.done ? (committed ? leave : null) : pause,
         ),
         title: FittedBox(
@@ -1208,11 +1247,26 @@ class _PlayState extends State<Play> with WidgetsBindingObserver {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text(
-                          game.levels[s.level].toUpperCase(),
-                          style: label.copyWith(color: accents[game.index]),
-                        ),
-                        const SizedBox(height: 10),
+                        if (!paused && !s.done)
+                          Row(
+                            children: [
+                              GameIcon(game, size: 36),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  '${game.category.toUpperCase()}   /   ${game.levels[s.level].toUpperCase()}',
+                                  style: label,
+                                ),
+                              ),
+                            ],
+                          )
+                        else
+                          Text(
+                            game.levels[s.level].toUpperCase(),
+                            textAlign: TextAlign.center,
+                            style: label,
+                          ),
+                        const SizedBox(height: 12),
                         if (s.done)
                           ...result()
                         else if (paused)

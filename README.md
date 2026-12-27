@@ -1,6 +1,16 @@
 # Logiq
 
-Arcade Flutter untuk Android dengan satu profil lokal. Semua permainan, ilustrasi pixel, kamus, soal dan progres tersedia sejak pertama dibuka dalam mode pesawat. Tidak memerlukan akun.
+Arcade Flutter untuk Android dengan satu profil lokal. Semua permainan, ilustrasi vektor, kamus, soal dan progres tersedia sejak pertama dibuka dalam mode pesawat. Tidak memerlukan akun.
+
+## Pratinjau tampilan
+
+Tampilan Logiq memadukan panel putih, latar abu-abu, dan ilustrasi perak. Pratinjau berikut dirender dari widget Flutter pada lebar 390 dp.
+
+| Beranda | Toko | Profil |
+| --- | --- | --- |
+| ![Katalog permainan](docs/screens/silver-beranda.png) | ![Katalog kosmetik](docs/screens/silver-toko.png) | ![Profil dan pencapaian](docs/screens/silver-profil.png) |
+
+Lihat juga [Math Quiz](docs/screens/silver-kuis.png) dan [Cari Perbedaan](docs/screens/silver-perbedaan.png).
 
 ## Bermain
 
@@ -56,7 +66,7 @@ Gunakan emulator AOSP khusus pengujian dengan `sqlite3`, `uiautomator` dan APK d
 
 Untuk mengulang uji manual, simpan Sudoku lalu mainkan Cari Perbedaan. Simpan setelah tiga temuan dan lanjutkan. Sapu Logiq dari Recent Apps. Buka ulang dan pastikan hanya Sudoku yang tersedia. Ulangi secara terpisah dengan force-stop saat bermain Sambung Kata Cepat. Periksa Back melalui gestur tepi layar, pembatalan dialog, layar terkunci, keyboard dan kemampuan menggulir pada perangkat fisik. Pastikan satu kemenangan hanya mengubah saldo satu kali.
 
-### Tangkapan layar emulator Android 16
+### Arsip tampilan sebelumnya di emulator Android 16
 
 | Sebelum | Sesudah |
 | --- | --- |

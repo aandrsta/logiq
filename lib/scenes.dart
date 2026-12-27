@@ -1,6 +1,6 @@
 import 'dart:math';
 
-// Coordinates in the fixed 160 × 90 pixel space of each illustration.
+// Logical coordinates shared by the vector art and touch targets.
 typedef Spot = (int, int, String);
 typedef Scene = ({String name, int sky, List<Spot> changes});
 const originalScenes = <Scene>[

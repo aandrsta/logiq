@@ -20,322 +20,395 @@ class SceneArt extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     canvas.scale(size.width / 160, size.height / 90);
-    final paint = Paint()..isAntiAlias = false;
-    void box(int x, int y, int w, int h, Color c) => canvas.drawRect(
-      Rect.fromLTWH(x.toDouble(), y.toDouble(), w.toDouble(), h.toDouble()),
-      paint..color = c,
+    final id = scene.sky, random = Random(173 + id);
+    final night = [0, 3, 5, 6, 8].contains(id);
+    final sky = night ? ink : soft;
+    final horizon = id == 3 ? 47.0 : 61.0;
+
+    void rect(
+      double x,
+      double y,
+      double w,
+      double h,
+      Color color, [
+      double r = 1,
+    ]) => canvas.drawRRect(
+      RRect.fromRectAndRadius(Rect.fromLTWH(x, y, w, h), Radius.circular(r)),
+      Paint()..color = color,
     );
-    const pink = Color(0xfffe707e),
-        sea = Color(0xff3489ae),
-        leaf = Color(0xff168177),
-        wood = Color(0xff934656),
-        lilac = Color(0xff9580df);
-    final id = scene.sky;
-    final sky = [
-      const Color(0xff35266c),
-      sea,
-      panel,
-      const Color(0xff31386c),
-      const Color(0xff477eee),
-      const Color(0xff794c98),
-      const Color(0xff201944),
-      const Color(0xff6d74d8),
-      const Color(0xff55358b),
-    ][id];
-    final ground = [
-      wood,
-      leaf,
-      const Color(0xff555076),
-      sea,
-      leaf,
-      wood,
-      const Color(0xff27615b),
-      wood,
-      lilac,
-    ][id];
-    final random = Random(173 + id);
-    for (int y = 0; y < 70; y += 3) {
-      box(0, y, 160, 3, Color.lerp(sky, id.isEven ? pink : gold, y / 95)!);
-    }
-    for (int i = 0; i < 32; i++) {
-      box(random.nextInt(160), random.nextInt(37), 1, 1, paper);
-    }
-    for (int i = 0; i < 160; i += 10) {
-      final y = 35 + random.nextInt(15);
-      if ([1, 4, 6, 8].contains(id)) {
-        for (int j = 0; j < 7; j++) {
-          box(i - j * 2, y + 4 * j, 4 * j + 3, 6, Color.lerp(sky, leaf, .6)!);
-        }
-      } else {
-        box(i, y, 10, 30, Color.lerp(sky, ink, .4)!);
-        for (int b = y + 3; b < 58; b += 5) {
-          box(i + 2, b, 2, 2, random.nextBool() ? gold : sky);
-          box(i + 6, b, 2, 2, sky);
-        }
-      }
-    }
-    final horizon = id == 3 ? 47 : 61;
-    box(0, horizon, 160, 90 - horizon, ground);
-    for (int y = horizon; y < 90; y += 7) {
-      box(0, y, 160, 1, Color.lerp(ground, ink, .35)!);
-      for (int k = 0; k < 10; k++) {
-        box(random.nextInt(160), y + 3, 5, 1, Color.lerp(ground, paper, .32)!);
-      }
-    }
-    void sprite(int x, int y, String kind, [bool alt = false]) {
-      void p(int a, int b, int w, int h, Color color) =>
-          box(x + a, y + b, w, h, color);
-      void disk(int radius, Color c, [int dx = 0, int dy = 0]) {
-        for (int i = -radius; i <= radius; i++) {
-          final n = sqrt(radius * radius - i * i).round();
-          p(dx - n, dy + i, n * 2 + 1, 1, c);
-        }
-      }
+    void oval(double x, double y, double rx, double ry, Color color) =>
+        canvas.drawOval(
+          Rect.fromCenter(center: Offset(x, y), width: rx * 2, height: ry * 2),
+          Paint()..color = color,
+        );
+    void dot(double x, double y, double r, Color color) =>
+        oval(x, y, r, r, color);
+    void path(Path p, Color color) =>
+        canvas.drawPath(p, Paint()..color = color);
+    void stroke(Path p, Color color, [double width = 1.5]) => canvas.drawPath(
+      p,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeJoin = StrokeJoin.round
+        ..strokeCap = StrokeCap.round
+        ..color = color
+        ..strokeWidth = width,
+    );
+    void segment(
+      double x,
+      double y,
+      double a,
+      double b,
+      Color color, [
+      double width = 1.5,
+    ]) => stroke(
+      Path()
+        ..moveTo(x, y)
+        ..lineTo(a, b),
+      color,
+      width,
+    );
+    void gradient(Rect area, Color a, Color b) => canvas.drawRect(
+      area,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [a, b],
+        ).createShader(area),
+    );
 
-      switch (kind) {
-        case 'moon':
-        case 'sun':
-          disk(9, kind == 'moon' ? paper : gold);
-          if (alt) {
-            disk(7, sky, 3, -2);
-          } else {
-            p(-4, -5, 5, 2, paper);
-            p(2, 3, 4, 2, kind == 'moon' ? soft : pink);
-          }
-        case 'star':
-          for (int i = 0; i < 4; i++) {
-            p(i - 4, -2 * i - 2, 9 - 2 * i, 5 + 4 * i, gold);
-            p(-2 * i - 2, i - 4, 5 + 4 * i, 9 - 2 * i, gold);
-          }
-          if (alt) {
-            p(-3, -3, 7, 7, sky);
-          } else {
-            p(-1, -4, 3, 9, paper);
-          }
-        case 'cloud':
-          p(-11, 1, 23, 4, soft);
-          p(-9, -3, 18, 6, paper);
-          p(alt ? 1 : -6, -7, 7, 5, paper);
-          if (alt) {
-            for (final a in [-6, 0, 6]) {
-              p(a, 7, 2, 3, sea);
-            }
-          }
-        case 'awning':
-          p(-10, -4, 20, 16, wood);
-          p(-8, -4, 16, 11, ink);
-          p(-11, 5, 22, 5, gold);
-          p(-10, 8, 20, 2, pink);
-          for (int i = 0; i < 5; i++) {
-            final a = -10 + i * 4;
-            p(
-              a,
-              -9,
-              4,
-              i.isEven ? 10 : 8,
-              i.isEven ? (alt ? mint : pink) : paper,
-            );
-            if (!alt || i.isEven) p(a, 2, 3, 3, i.isEven ? gold : mint);
-          }
-          if (alt) p(-5, -12, 10, 3, mint);
-        case 'cart':
-          p(-10, -3, 21, 8, pink);
-          p(-10, 0, 21, 2, gold);
-          for (final a in [-6, 6]) {
-            p(a - 3, 4, 6, 6, ink);
-            p(a - 1, 6, 2, 2, soft);
-          }
-          for (int i = 0; i < (alt ? 2 : 4); i++) {
-            p(-9 + i * 5, -7, 4, 4, gold);
-            p(-8 + i * 5, -9, 2, 2, leaf);
-          }
-        case 'tree':
-          p(-2, 1, 4, 11, wood);
-          for (int i = 0; i < 3; i++) {
-            p(-4 - i * 3, -11 + i * 6, 9 + i * 6, 7, leaf);
-            p(-3 - i * 3, -11 + i * 6, 6 + i * 4, 2, mint);
-          }
-          if (alt) {
-            for (final a in [-5, 1, 6]) {
-              p(a, a == 1 ? -6 : 1, 4, 4, pink);
-            }
-          }
-        case 'flower':
-          p(-6, 3, 13, 8, wood);
-          p(-7, 3, 15, 2, gold);
-          p(-1, -4, 3, 7, leaf);
-          disk(5, pink, alt ? 4 : -4, -5);
-          disk(2, gold, alt ? 4 : -4, -5);
-          p(alt ? -6 : 1, -1, 6, 3, mint);
-        case 'bot':
-          p(-1, -11, 2, 4, ink);
-          p(-2, -12, 4, 3, pink);
-          p(-9, -7, 18, 13, soft);
-          p(-7, -5, 14, 7, ink);
-          for (final a in alt ? [0] : [-4, 4]) {
-            p(a - 1, -4, 3, 5, mint);
-          }
-          p(-6, 6, 12, 4, sea);
-          p(-5, 10, 3, 2, ink);
-          p(2, 10, 3, 2, ink);
-          if (alt) {
-            p(-12, -4, 3, 6, gold);
-            p(9, -4, 3, 6, gold);
-          }
-        case 'clock':
-          disk(10, ink);
-          disk(8, paper);
-          p(-1, -6, 2, 7, wood);
-          p(alt ? -6 : 0, 0, 7, 2, ink);
-          p(-1, -1, 3, 3, pink);
-        case 'crate':
-          p(-10, -9, 20, 19, wood);
-          p(-8, -7, 16, 15, gold);
-          for (int i = 0; i < 7; i++) {
-            p(-8 + i * 2, -7 + i * 2, 4, 3, wood);
-            if (!alt) p(4 - i * 2, -7 + i * 2, 4, 3, wood);
-          }
-        case 'tower':
-          p(-6, -8, 12, 21, paper);
-          p(-8, -11, 16, 5, pink);
-          p(-4, -5, 8, 5, ink);
-          for (int i = 0; i < (alt ? 1 : 2); i++) {
-            p(-6, 2 + i * 6, 12, 4, pink);
-          }
-        case 'boat':
-          p(-12, 4, 25, 4, ink);
-          p(-9, 8, 19, 2, wood);
-          p(-1, -11, 2, 16, wood);
-          for (int i = 0; i < 5; i++) {
-            p(
-              alt ? -1 - i * 2 : 1,
-              -9 + i * 2,
-              2 + i * 2,
-              2,
-              alt ? gold : paper,
-            );
-          }
-        case 'fish':
-          p(-7, -4, 14, 9, gold);
-          p(alt ? 7 : -11, -5, 5, 11, pink);
-          p(alt ? -5 : 3, -2, 3, 3, ink);
-        case 'kite':
-          for (int i = -8; i <= 8; i++) {
-            final a = 8 - i.abs();
-            p(-a, i, 2 * a + 1, 1, i < 0 ? gold : pink);
-          }
-          p(0, 8, 1, 5, paper);
-          p(-2, 10, 5, 2, mint);
-          if (alt) {
-            p(-2, -6, 5, 13, ink);
-            p(-6, -1, 13, 3, ink);
-          }
-        case 'flag':
-          p(-1, -10, 2, 22, ink);
-          p(alt ? -11 : 1, -10, 11, 9, pink);
-          p(alt ? -8 : 4, -8, 4, 4, gold);
-        case 'train':
-          p(-12, -7, 24, 15, sea);
-          p(-12, -9, 24, 3, paper);
-          p(-12, 3, 24, 3, gold);
-          for (int a = -9; a < 10; a += 7) {
-            if (!alt || a != -2) p(a, -4, 5, 5, ink);
-          }
-          p(-9, 8, 5, 4, ink);
-          p(4, 8, 5, 4, ink);
-        case 'tent':
-          for (int i = 0; i < 11; i++) {
-            p(-i, -10 + 2 * i, i * 2 + 1, 2, gold);
-          }
-          p(alt ? 0 : -5, 1, 6, 11, ink);
-        case 'fire':
-          p(-10, 7, 20, 4, wood);
-          disk(7, pink);
-          p(-3, -11, 5, 7, pink);
-          p(-3, -3, 6, 10, gold);
-          if (alt) {
-            p(-9, -9, 4, 12, gold);
-            p(6, -8, 4, 11, gold);
-          }
+    gradient(const Rect.fromLTWH(0, 0, 160, 75), sky, night ? steel : paper);
+    for (int i = 0; i < 60; i++) {
+      dot(
+        random.nextDouble() * 160,
+        random.nextDouble() * 44,
+        random.nextDouble() * .57,
+        panel,
+      );
+    }
+    if ([1, 4, 6, 8].contains(id)) {
+      for (int i = 0; i < 2; i++) {
+        final hills = Path()..moveTo(0, 45);
+        for (int j = 0; j < 4; j++) {
+          hills.quadraticBezierTo(
+            j * 40 + 20,
+            12 + random.nextDouble() * 24 + i * 10,
+            j * 40 + 40,
+            48 + i * 4,
+          );
+        }
+        path(
+          hills
+            ..lineTo(160, 65)
+            ..lineTo(0, 65)
+            ..close(),
+          i == 0 ? Colors.white24 : Colors.black26,
+        );
       }
+    } else {
+      for (double x = -1; x < 160; x += 10) {
+        final y = 30 + random.nextDouble() * 20;
+        rect(x, y, 9, 34, Colors.black26, 3);
+        for (double i = y + 4; i < horizon; i += 4) {
+          rect(x + 2, i, random.nextBool() ? 2 : 5, 1, Colors.white38);
+        }
+      }
+    }
+    gradient(
+      Rect.fromLTRB(0, horizon, 160, 90),
+      id == 3 ? graphite : soft,
+      night ? ink : line,
+    );
+    for (int i = 0; i < 28; i++) {
+      final x = random.nextDouble() * 160,
+          y = horizon + random.nextDouble() * (90 - horizon);
+      segment(x, y, x + random.nextDouble() * 12, y, Colors.white24, .7);
+    }
+    if (id == 0) {
+      stroke(
+        Path()
+          ..moveTo(0, -6)
+          ..quadraticBezierTo(84, 21, 160, -6),
+        ink,
+        1,
+      );
+      for (double x = 50; x < 145; x += 17) {
+        final y = 7.5 - (x - 80) * (x - 80) * .0021;
+        segment(x, y, x, y + 4, ink, 1);
+        oval(x, y + 5, 2.6, 3.6, paper);
+      }
+    } else if (id == 2) {
+      for (final x in [10.0, 61.0, 140.0]) {
+        rect(x, 0, 4, horizon, graphite);
+        rect(x, 0, 1, horizon, steel);
+      }
+      rect(0, 30, 160, 2, ink);
+      rect(0, 58, 160, 4, ink);
+    } else if (id == 5) {
+      rect(0, 58, 160, 3, ink);
     }
 
-    switch (id) {
-      case 0:
-        sprite(151, 48, 'awning');
-        for (int i = 0; i < 5; i++) {
-          box(50 + i * 20, 0, 1, 11, ink);
-          box(48 + i * 20, 10, 6, 8, pink);
-          box(49 + i * 20, 11, 4, 4, gold);
-        }
-      case 2:
-        for (final x in [10, 61, 140]) {
-          box(x, 0, 5, 61, ink);
-          box(x + 1, 0, 2, 61, sea);
-        }
-        box(0, 30, 160, 4, wood);
-        box(0, 58, 160, 5, ink);
-      case 5:
-        box(0, 59, 160, 3, ink);
-        for (final x in [49, 74]) {
-          sprite(x, 49, 'train');
-        }
-    }
-    for (final spot in objects(id)) {
-      final (x, y, k) = spot;
+    void object(Spot spot) {
+      final (x, y, kind) = spot;
       final alt = second && scene.changes.contains(spot);
       final hard = scene.changes.length == 7;
       final medium = scene.changes.length == 5;
-      sprite(
-        x,
-        y,
-        k,
-        alt &&
-            !hard &&
-            (!medium ||
-                !['moon', 'sun', 'bot', 'tree', 'fire', 'awning'].contains(k)),
-      );
+      // Hard variants move a small internal detail, keeping the silhouette.
+      final change = alt && !hard;
+      canvas.save();
+      canvas.translate(x.toDouble(), y.toDouble());
+      if (y > 42 && kind != 'flag') oval(0, 10, 11, 1.8, Colors.black26);
+      switch (kind) {
+        case 'moon':
+        case 'sun':
+          dot(0, 0, 9, panel);
+          if (change) {
+            dot(2, -1, medium ? 4 : 7, graphite);
+          } else {
+            dot(-3, -3, 2.5, line);
+            dot(3, 3, 1.5, line);
+          }
+        case 'star':
+          final star = Path();
+          for (int i = 0; i < 10; i++) {
+            final a = pi * (i / 5 - .5), r = i.isEven ? 10.0 : 4.7;
+            if (i == 0) {
+              star.moveTo(0, -r);
+            } else {
+              star.lineTo(r * cos(a), r * sin(a));
+            }
+          }
+          path(star..close(), panel);
+          if (change) dot(0, 0, medium ? 3 : 4, graphite);
+        case 'cloud':
+          rect(-11, -2, 22, 7, panel, 4);
+          dot(change ? 4 : -3, -2, 6, panel);
+          if (change && !medium) {
+            for (final a in [-5.0, 0.0, 5.0]) {
+              segment(a, 7, a - 1, 9, panel);
+            }
+          }
+        case 'awning':
+          rect(-10, -6, 20, 17, graphite, 2);
+          rect(-8, -4, 16, 9, ink);
+          rect(-11, 5, 22, 3, paper);
+          for (int i = 0; i < 5; i++) {
+            rect(
+              -10 + i * 4,
+              -9,
+              4,
+              10,
+              i.isEven ? (change ? ink : steel) : panel,
+              2,
+            );
+            if (i.isEven) dot(-8 + i * 4, 3, 1.5, silver);
+          }
+          if (change && !medium) rect(-6, -12, 12, 3, panel);
+        case 'cart':
+          rect(-10, -3, 20, 9, panel, 3);
+          for (final a in [-6.0, 6.0]) {
+            dot(a, 7, 3, ink);
+            dot(a, 7, 1.3, silver);
+          }
+          for (int i = 0; i < (change ? (medium ? 3 : 2) : 4); i++) {
+            dot(i * 5 - 7.5, -5, 2.6, graphite);
+            segment(i * 5 - 7.5, -7, i * 5 - 6.5, -9, paper, 1);
+          }
+        case 'tree':
+          rect(-1, 1, 2, 10, ink);
+          for (int i = 0; i < 3; i++) {
+            final a = 6.0 + 2 * i, b = -11.0 + i * 5;
+            path(
+              Path()
+                ..moveTo(0, b)
+                ..lineTo(a, b + 8)
+                ..quadraticBezierTo(0, b + 11, -a, b + 8)
+                ..close(),
+              i == 1 ? graphite : ink,
+            );
+            segment(0, b, -a, b + 8, silver, .9);
+          }
+          if (change) {
+            dot(0, -5, 2, paper);
+            dot(4, 2, 2, paper);
+            if (!medium) dot(-4, 2, 2, paper);
+          }
+        case 'flower':
+          segment(0, 5, change ? 4 : -4, -4, ink, 1.8);
+          oval(change ? -3 : 3, 0, 3, 1.6, graphite);
+          dot(change ? 4 : -4, -5, 5, paper);
+          dot(change ? 4 : -4, -5, 2, ink);
+          rect(-6, 3, 12, 8, graphite, 3);
+          rect(-7, 3, 14, 2, paper);
+        case 'bot':
+          segment(0, -6, 0, -10, ink);
+          dot(0, -10, 2, panel);
+          rect(-6, 2, 12, 9, graphite, 3);
+          rect(-10, -7, 20, 14, panel, 6);
+          rect(-8, -5, 16, 9, ink, 4);
+          for (final x in change ? [0.0] : [-4.0, 4.0]) {
+            rect(x - 1, -3, 2, 5, panel);
+          }
+          if (change && !medium) {
+            for (final x in [-11.0, 11.0]) {
+              rect(x - 1, -3, 2, 6, ink);
+            }
+          }
+        case 'clock':
+          dot(0, 0, 10.5, ink);
+          dot(0, 0, 9, panel);
+          segment(0, -6, 0, 0, ink, 2);
+          segment(0, 0, change ? -6 : 6, 0, ink, 2);
+          dot(0, 0, 1.6, soft);
+        case 'crate':
+          rect(-10, -9, 20, 19, silver, 3);
+          rect(-8, -7, 16, 15, graphite, 2);
+          segment(-6, -5, 6, 6, silver, 2);
+          if (!change) segment(6, -5, -6, 6, silver, 2);
+        case 'tower':
+          path(
+            Path()
+              ..moveTo(-5, -9)
+              ..lineTo(5, -9)
+              ..lineTo(7, 11)
+              ..lineTo(-7, 11)
+              ..close(),
+            panel,
+          );
+          rect(-7, -11, 14, 4, ink);
+          rect(-4, -6, 8, 5, graphite);
+          rect(-6, 1, 12, 3, graphite);
+          if (!change) rect(-6, 6, 12, 3, graphite);
+        case 'boat':
+          path(
+            Path()
+              ..moveTo(-12, 4)
+              ..lineTo(12, 4)
+              ..lineTo(7, 10)
+              ..lineTo(-7, 10)
+              ..close(),
+            ink,
+          );
+          segment(0, -10, 0, 4, ink);
+          path(
+            Path()
+              ..moveTo(0, -10)
+              ..lineTo(change ? -9 : 9, 2)
+              ..lineTo(0, 2)
+              ..close(),
+            paper,
+          );
+        case 'fish':
+          if (change) canvas.scale(-1, 1);
+          path(
+            Path()
+              ..moveTo(-11, -5)
+              ..lineTo(-4, 0)
+              ..lineTo(-11, 5)
+              ..close(),
+            panel,
+          );
+          oval(0, 0, 7, 5, panel);
+          dot(4, -1, 1.5, ink);
+        case 'kite':
+          path(
+            Path()
+              ..moveTo(-8, 0)
+              ..lineTo(0, -9)
+              ..lineTo(8, 0)
+              ..lineTo(0, 9)
+              ..close(),
+            panel,
+          );
+          stroke(
+            Path()
+              ..moveTo(0, 8)
+              ..quadraticBezierTo(0, 12, 4, 12),
+            panel,
+            1,
+          );
+          if (change) {
+            segment(-6, 0, 6, 0, ink, 2);
+            segment(0, -6, 0, 6, ink, 2);
+          }
+        case 'flag':
+          segment(0, -10, 0, 11, ink);
+          rect(change ? -10 : 0, -10, 10, 9, panel, 2);
+          dot(change ? -5 : 5, -6, 2, graphite);
+        case 'train':
+          rect(-12, -8, 24, 16, panel, 5);
+          rect(-11, 3, 22, 2, steel);
+          for (final a in [-7.0, 0.0, 7.0]) {
+            if (!change || a != 0) rect(a - 2.5, -5, 5, 6, ink, 2);
+          }
+          for (final a in [-7.0, 7.0]) {
+            dot(a, 9, 2.5, ink);
+          }
+        case 'tent':
+          path(
+            Path()
+              ..moveTo(0, -10)
+              ..lineTo(11, 10)
+              ..lineTo(-11, 10)
+              ..close(),
+            panel,
+          );
+          rect(change ? 0 : -5, 1, 5, 9, graphite, 2);
+        case 'fire':
+          segment(-9, 9, 9, 9, ink, 3);
+          path(
+            Path()
+              ..moveTo(0, -11)
+              ..cubicTo(23, 14, -19, 14, -5, -4)
+              ..quadraticBezierTo(0, 0, 0, -11),
+            panel,
+          );
+          if (change) oval(1, 2, 3, 5, graphite);
+      }
       if (hard) {
-        // Small structural details, with the same material on both sides.
-        switch (k) {
+        final dx = alt ? 3.0 : -3.0;
+        switch (kind) {
           case 'bot':
           case 'train':
-            box(x - 5, y - 4, 3, 3, mint);
-            box(x + 2, y - 4, 3, 3, mint);
-            box(x + (alt ? 2 : -5), y - 4, 3, 3, ink);
-          case 'awning':
+            segment(dx - 1, -3, dx + 1, 1, ink, 3);
+            dot(dx, -1, 1.9, panel);
           case 'crate':
+          case 'tent':
+          case 'awning':
           case 'cart':
           case 'boat':
-            box(x - 5, y - 3, 12, 7, gold);
-            for (int j = 0; j < 5; j++) {
-              box(x - 4 + j * 2, y + (alt ? 2 - j : j - 2), 2, 2, ink);
-            }
-          case 'tower':
-          case 'clock':
-          case 'tent':
-            box(x - 4, y - 3, 9, 4, gold);
-            box(x + (alt ? -4 : 1), y - 3, 4, 4, ink);
+            rect(-5, -2, 10, 5, panel);
+            segment(-3, alt ? 2 : -1, 3, alt ? -1 : 2, ink, 1.8);
           case 'tree':
-          case 'flower':
           case 'fire':
-            box(x - 4, y, 10, 2, ink);
-            box(x + (alt ? 3 : -4), y - 4, 3, 4, ink);
+          case 'flower':
+            dot(dx, 1, 2.6, ink);
+            dot(dx, 1, 1.7, panel);
+          case 'clock':
+            segment(0, 0, dx, 5, graphite, 2);
+          case 'tower':
+            rect(dx - 1.7, -5, 3.4, 4, panel);
+          case 'flag':
+            rect(1, -8, 7, 5, panel);
+            dot(4 + dx * .65, -4.5, 2, ink);
           default:
-            box(x - 4, y - 3, 3, 3, wood);
-            box(x + 2, y - 3, 3, 3, wood);
-            box(x + (alt ? 2 : -4), y + 1, 3, 3, wood);
-        }
-      } else if (medium &&
-          ['moon', 'sun', 'bot', 'tree', 'fire', 'awning'].contains(k)) {
-        for (final dx in [-5, 0, 5]) {
-          box(x + dx - 2, y - 2, 4, 4, ink);
-          box(x + dx - 2, y + (alt && dx == 0 ? 2 : -5), 4, 3, lilac);
+            dot(dx, 0, 2, graphite);
         }
       }
+      canvas.restore();
+    }
+
+    if (id == 5) {
+      object((49, 49, 'train'));
+      object((74, 49, 'train'));
+    }
+    for (final spot in objects(id)) {
+      object(spot);
     }
     for (final i in [...found, if (hint >= 0) hint]) {
       final (x, y, _) = scene.changes[i];
+      final center = Offset(x.toDouble(), y.toDouble());
       if (i == hint) {
         final area = Rect.fromLTWH(
           (x - 30.0).clamp(2, 98),
@@ -343,55 +416,28 @@ class SceneArt extends CustomPainter {
           60,
           44,
         );
-        canvas.drawRect(
-          area,
-          paint
-            ..style = PaintingStyle.fill
-            ..color = gold.withValues(alpha: .12),
+        final outline = Path()
+          ..addRRect(RRect.fromRectAndRadius(area, const Radius.circular(6)));
+        path(outline, Colors.white12);
+        stroke(outline, ink, 3);
+        stroke(outline, panel);
+      } else {
+        final outline = Path()
+          ..addOval(Rect.fromCircle(center: center, radius: 12));
+        stroke(outline, ink, 3);
+        stroke(outline, panel);
+        canvas.save();
+        canvas.translate(x + 8.0, y - 8.0);
+        dot(0, 0, 4.6, ink);
+        stroke(
+          Path()
+            ..moveTo(-2, 0)
+            ..lineTo(-.5, 1.6)
+            ..lineTo(2.3, -1.6),
+          panel,
+          1.2,
         );
-        canvas.drawRect(
-          area,
-          paint
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.5
-            ..color = gold,
-        );
-        continue;
-      }
-      final center = Offset(x.toDouble(), y.toDouble());
-      canvas.drawCircle(
-        center,
-        12,
-        paint
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 3
-          ..color = ink,
-      );
-      canvas.drawCircle(
-        center,
-        12,
-        paint
-          ..strokeWidth = 1.5
-          ..color = i == hint ? gold : mint,
-      );
-      if (i != hint) {
-        canvas.drawCircle(
-          center + const Offset(8, -8),
-          4,
-          paint
-            ..style = PaintingStyle.fill
-            ..color = ink,
-        );
-        canvas.drawLine(
-          center + const Offset(6, -8),
-          center + const Offset(8, -6),
-          paint..color = mint,
-        );
-        canvas.drawLine(
-          center + const Offset(8, -6),
-          center + const Offset(11, -10),
-          paint,
-        );
+        canvas.restore();
       }
     }
   }

@@ -19,7 +19,7 @@ Future<void> main() async {
         backgroundColor: ink,
         body: Center(
           child: CircularProgressIndicator(
-            color: mint,
+            color: panel,
             semanticsLabel: 'Membuka profil',
           ),
         ),
@@ -31,6 +31,8 @@ Future<void> main() async {
   } catch (_) {
     runApp(
       MaterialApp(
+        theme: logiqTheme(false),
+        debugShowCheckedModeBanner: false,
         home: Scaffold(
           body: Center(
             child: FilledButton(
@@ -60,81 +62,7 @@ class Logiq extends StatelessWidget {
         ),
         child: child!,
       ),
-      theme: ThemeData(
-        iconButtonTheme: IconButtonThemeData(
-          style: IconButton.styleFrom(
-            minimumSize: const Size(48, 48),
-            enableFeedback: player.state['sound'],
-          ),
-        ),
-        bottomSheetTheme: const BottomSheetThemeData(
-          backgroundColor: panel,
-          modalBackgroundColor: panel,
-        ),
-        dialogTheme: const DialogThemeData(backgroundColor: panel),
-        textButtonTheme: TextButtonThemeData(
-          style: TextButton.styleFrom(
-            enableFeedback: player.state['sound'],
-            minimumSize: const Size(48, 48),
-          ),
-        ),
-        outlinedButtonTheme: OutlinedButtonThemeData(
-          style: OutlinedButton.styleFrom(
-            enableFeedback: player.state['sound'],
-            minimumSize: const Size(48, 50),
-            side: const BorderSide(color: soft),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(13),
-            ),
-          ),
-        ),
-        listTileTheme: ListTileThemeData(
-          enableFeedback: player.state['sound'],
-          textColor: paper,
-          iconColor: soft,
-        ),
-        dividerColor: const Color(0xff45474a),
-        brightness: Brightness.dark,
-        scaffoldBackgroundColor: ink,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: soft,
-          brightness: Brightness.dark,
-          surface: panel,
-          primary: mint,
-          secondary: violet,
-          secondaryContainer: const Color(0xff44464d),
-          onSecondaryContainer: paper,
-          onPrimary: ink,
-        ),
-        appBarTheme: const AppBarTheme(
-          backgroundColor: ink,
-          scrolledUnderElevation: 0,
-        ),
-        filledButtonTheme: FilledButtonThemeData(
-          style: FilledButton.styleFrom(
-            enableFeedback: player.state['sound'],
-            minimumSize: const Size(48, 50),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(13),
-            ),
-            textStyle: const TextStyle(
-              fontFamily: 'Roboto',
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ),
-        inputDecorationTheme: const InputDecorationTheme(
-          fillColor: panel,
-          border: OutlineInputBorder(),
-          filled: true,
-        ),
-        navigationBarTheme: const NavigationBarThemeData(
-          backgroundColor: panel,
-          indicatorColor: Color(0xff44494e),
-          height: 72,
-        ),
-      ),
+      theme: logiqTheme(player.state['sound']),
       home: Home(player),
     ),
   );
@@ -219,10 +147,7 @@ class _HomeState extends State<Home> {
             children: [
               Row(
                 children: [
-                  CustomPaint(
-                    painter: Pixel(game.name),
-                    size: const Size.square(44),
-                  ),
+                  GameIcon(game),
                   const SizedBox(width: 14),
                   Expanded(child: Text(game.title, style: heading)),
                 ],
@@ -238,9 +163,12 @@ class _HomeState extends State<Home> {
                 Box(
                   Text(
                     'Contoh  ·  ${game.example}',
-                    style: const TextStyle(color: mint),
+                    style: const TextStyle(
+                      color: graphite,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
-                  color: ink,
+                  color: silver,
                   padding: const EdgeInsets.all(12),
                 ),
               const SizedBox(height: 10),
@@ -262,29 +190,42 @@ class _HomeState extends State<Home> {
                 const SizedBox(height: 14),
                 const Text(
                   'Mulai baru akan menggantikan sesi ini.',
-                  style: TextStyle(color: gold),
+                  style: TextStyle(color: graphite),
                 ),
               ],
-              const Text('MULAI PERMAINAN', style: label),
+              const Text('PILIH TINGKAT', style: label),
               for (final (i, l) in game.levels.indexed)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(
-                    l,
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  subtitle: Text(
-                    game.levelInfo(i),
-                    style: const TextStyle(color: soft),
-                  ),
-                  trailing: FilledButton(
-                    style: FilledButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Material(
+                    color: panel,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(18),
+                      side: const BorderSide(color: silver),
                     ),
-                    onPressed: () => Navigator.pop(context, i),
-                    child: const Text('Mulai'),
+                    clipBehavior: Clip.antiAlias,
+                    child: ListTile(
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                      ),
+                      title: Text(
+                        l,
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      subtitle: Text(
+                        game.levelInfo(i),
+                        style: const TextStyle(color: soft),
+                      ),
+                      trailing: FilledButton(
+                        style: FilledButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                        ),
+                        onPressed: () => Navigator.pop(context, i),
+                        child: const Text('Mulai'),
+                      ),
+                      onTap: () => Navigator.pop(context, i),
+                    ),
                   ),
-                  onTap: () => Navigator.pop(context, i),
                 ),
             ],
           ),
@@ -343,61 +284,79 @@ class _HomeState extends State<Home> {
   Widget hero({bool profile = false, Data? preview}) {
     final (lv, xp, need) = p.progress;
     final wear = preview ?? p.wear;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(18),
-      child: CustomPaint(
-        painter: Pixel('sky', wear),
-        child: Container(
-          padding: EdgeInsets.symmetric(
-            horizontal: 12,
-            vertical: profile ? 16 : 9,
-          ),
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              colors: [Color(0x55141618), Color(0xda15161b)],
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-            ),
-          ),
-          child: Row(
-            children: [
-              Portrait(
-                wear,
-                photo: profile ? p.state['photo'] : null,
-                still: p.state['still'],
-                size: profile ? 78 : 56,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+    return Material(
+      color: ink,
+      clipBehavior: Clip.antiAlias,
+      borderRadius: BorderRadius.circular(24),
+      child: InkWell(
+        onTap: page == 0 ? () => select(2) : null,
+        child: CustomPaint(
+          painter: Orbit(wear['Banner']),
+          child: LayoutBuilder(
+            builder: (context, box) {
+              final compact =
+                  box.maxWidth < 330 ||
+                  MediaQuery.textScalerOf(context).scale(14) > 18;
+              return Padding(
+                padding: EdgeInsets.fromLTRB(
+                  compact ? 10 : 16,
+                  profile ? 24 : 17,
+                  box.maxWidth * (compact ? .33 : .39),
+                  profile ? 24 : 17,
+                ),
+                child: Row(
                   children: [
-                    Wrap(
-                      spacing: 10,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Text('LV $lv', style: label.copyWith(color: gold)),
-                        Text(p.state['name'], style: heading, softWrap: true),
-                      ],
+                    Portrait(
+                      wear,
+                      photo: profile ? p.state['photo'] : null,
+                      still: p.state['still'],
+                      size: compact
+                          ? 58
+                          : profile
+                          ? 78
+                          : 68,
                     ),
-                    const SizedBox(height: 9),
-                    LinearProgressIndicator(
-                      minHeight: 6,
-                      value: xp / need,
-                      color: mint,
-                      backgroundColor: ink,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                    const SizedBox(height: 5),
-                    Text(
-                      '$xp / $need XP${profile ? '  ·  Sisa ${need - xp} XP' : ''}',
-                      style: label.copyWith(color: paper, letterSpacing: .3),
+                    SizedBox(width: compact ? 7 : 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'LEVEL $lv',
+                            style: label.copyWith(
+                              color: silver,
+                              fontSize: 11,
+                              letterSpacing: 1.8,
+                            ),
+                          ),
+                          Text(
+                            p.state['name'],
+                            style: heading.copyWith(color: panel, fontSize: 22),
+                          ),
+                          const SizedBox(height: 9),
+                          LinearProgressIndicator(
+                            minHeight: 4,
+                            value: xp / need,
+                            color: panel,
+                            backgroundColor: Colors.white24,
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          const SizedBox(height: 5),
+                          Text(
+                            '$xp / $need XP${profile ? '\nSisa ${need - xp} XP' : ''}',
+                            style: const TextStyle(
+                              color: silver,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
-              ),
-              const SizedBox(width: 8),
-            ],
+              );
+            },
           ),
         ),
       ),
@@ -416,14 +375,20 @@ class _HomeState extends State<Home> {
           Padding(
             padding: const EdgeInsets.only(right: 6),
             child: ChoiceChip(
-              padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 6),
-              labelPadding: const EdgeInsets.symmetric(horizontal: 5),
+              shape: const StadiumBorder(),
+              side: BorderSide.none,
+              padding: EdgeInsets.symmetric(
+                horizontal: MediaQuery.sizeOf(context).width < 360 ? 1 : 4,
+                vertical: 6,
+              ),
+              labelPadding: const EdgeInsets.symmetric(horizontal: 6),
               showCheckmark: false,
-              selectedColor: mint,
+              backgroundColor: silver,
+              selectedColor: ink,
               labelStyle: TextStyle(
-                fontSize: 13,
-                color: t == selected ? ink : soft,
-                fontWeight: FontWeight.bold,
+                fontSize: MediaQuery.sizeOf(context).width < 360 ? 12 : 13,
+                color: t == selected ? panel : graphite,
+                fontWeight: FontWeight.w600,
               ),
               label: Text(t),
               selected: selected == t,
@@ -445,7 +410,7 @@ class _HomeState extends State<Home> {
       if (p.damaged > 0)
         Text(
           'Sesi rusak dilewati (${p.damaged}). Kamu bisa mulai lagi dari katalog.',
-          style: const TextStyle(color: gold),
+          style: const TextStyle(color: graphite),
         ),
       for (final entry in p.legacy.entries)
         Builder(
@@ -547,7 +512,7 @@ class _HomeState extends State<Home> {
         Box(
           Row(
             children: [
-              const Icon(Icons.replay, color: mint),
+              GameIcon(last, size: 44),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
@@ -556,7 +521,7 @@ class _HomeState extends State<Home> {
                     Text(
                       'Lanjutkan · ${last.title}',
                       style: const TextStyle(
-                        color: mint,
+                        color: ink,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -572,11 +537,11 @@ class _HomeState extends State<Home> {
           tap: () => launch(last, resume: true),
         ),
       ],
-      const SizedBox(height: 18),
+      const SizedBox(height: 23),
       Row(
         children: [
           const Expanded(child: Text('Pilih permainan', style: heading)),
-          Text('${games.length} GAME', style: label),
+          Text('${games.length} GAME', style: label.copyWith(fontSize: 11)),
         ],
       ),
       const SizedBox(height: 6),
@@ -585,7 +550,7 @@ class _HomeState extends State<Home> {
         filter,
         (v) => filter = v,
       ),
-      const SizedBox(height: 10),
+      const SizedBox(height: 9),
       LayoutBuilder(
         builder: (context, box) {
           final target = MediaQuery.textScalerOf(context).scale(138);
@@ -596,7 +561,7 @@ class _HomeState extends State<Home> {
           final width = (box.maxWidth - 12 * (columns - 1)) / columns;
           return Wrap(
             spacing: 12,
-            runSpacing: 16,
+            runSpacing: 12,
             children: [
               for (final g in games)
                 SizedBox(
@@ -651,6 +616,14 @@ class _HomeState extends State<Home> {
         ),
       const SizedBox(height: 14),
       SegmentedButton<bool>(
+        showSelectedIcon: false,
+        style: SegmentedButton.styleFrom(
+          backgroundColor: panel,
+          foregroundColor: soft,
+          selectedBackgroundColor: ink,
+          selectedForegroundColor: panel,
+          side: const BorderSide(color: silver),
+        ),
         segments: const [
           ButtonSegment(value: false, label: Text('Katalog')),
           ButtonSegment(value: true, label: Text('Lemari')),
@@ -688,6 +661,23 @@ class _HomeState extends State<Home> {
               child: Box(
                 Row(
                   children: [
+                    if (MediaQuery.sizeOf(context).width >= 350 &&
+                        MediaQuery.textScalerOf(context).scale(14) < 19) ...[
+                      if (item.slot == 'Banner')
+                        ClipOval(
+                          child: CustomPaint(
+                            size: const Size.square(52),
+                            painter: Orbit(id),
+                          ),
+                        )
+                      else
+                        Portrait(
+                          {...p.wear, item.slot: id},
+                          still: true,
+                          size: 54,
+                        ),
+                      const SizedBox(width: 10),
+                    ],
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -701,7 +691,7 @@ class _HomeState extends State<Home> {
                                 ? 'Dicoba'
                                 : 'Katalog'}',
                             style: label.copyWith(
-                              color: on ? mint : soft,
+                              color: on ? ink : soft,
                               letterSpacing: .2,
                             ),
                           ),
@@ -715,12 +705,15 @@ class _HomeState extends State<Home> {
                           if (!owned)
                             Text(
                               '${item.cost} Gold · ${p.gold < item.cost ? 'Kurang ${item.cost - p.gold}' : 'Sisa ${p.gold - item.cost}'}',
-                              style: const TextStyle(color: gold),
+                              style: const TextStyle(color: graphite),
                             ),
                         ],
                       ),
                     ),
                     FilledButton(
+                      style: FilledButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                      ),
                       onPressed: owned
                           ? () {
                               trial = null;
@@ -733,7 +726,8 @@ class _HomeState extends State<Home> {
                     ),
                   ],
                 ),
-                color: trial == id ? const Color(0xff41444b) : panel,
+                color: trial == id ? silver : panel,
+                padding: const EdgeInsets.all(13),
                 tap: () {
                   setState(() => trial = id);
                   scroll.jumpTo(0);
@@ -801,8 +795,16 @@ class _HomeState extends State<Home> {
     Wrap(
       alignment: WrapAlignment.center,
       children: [
-        TextButton(onPressed: rename, child: const Text('Edit nama')),
-        TextButton(onPressed: photo, child: const Text('Pilih foto')),
+        TextButton.icon(
+          onPressed: rename,
+          icon: const Icon(Icons.edit_outlined, size: 17),
+          label: const Text('Edit nama'),
+        ),
+        TextButton.icon(
+          onPressed: photo,
+          icon: const Icon(Icons.add_a_photo_outlined, size: 17),
+          label: const Text('Pilih foto'),
+        ),
         if (p.state['photo'] != null)
           TextButton(
             onPressed: () {
@@ -818,7 +820,7 @@ class _HomeState extends State<Home> {
       children: [
         for (final name in p.pins)
           Chip(
-            avatar: const Icon(Icons.stars, color: gold),
+            avatar: const Icon(Icons.stars, color: graphite),
             label: Text(name),
           ),
       ],
@@ -826,60 +828,72 @@ class _HomeState extends State<Home> {
     const SizedBox(height: 16),
     Text('Pencapaian · ${p.earned.length}/${badges.length}', style: heading),
     const Text('Sematkan hingga tiga badge.', style: TextStyle(color: soft)),
-    for (final (i, key) in badges.keys.indexed)
-      ListTile(
-        contentPadding: EdgeInsets.zero,
-        leading: Icon(
-          [
-            Icons.flag,
-            Icons.star,
-            Icons.translate,
-            Icons.explore,
-            Icons.diamond,
-            Icons.route,
-            Icons.bolt,
-            Icons.lightbulb,
-            Icons.search,
-            Icons.grid_view,
-            Icons.lightbulb_outline,
-            Icons.abc,
-            Icons.electrical_services,
-          ][i],
-          color: p.earned.containsKey(key) ? gold : soft,
-        ),
-        title: Text(key),
-        subtitle: Text(
-          [
-            badges[key],
-            if (p.earned.containsKey(key)) p.earned[key],
-          ].join(' · '),
-        ),
-        trailing: p.earned.containsKey(key)
-            ? IconButton(
-                tooltip: 'Sematkan',
-                onPressed: () {
-                  if (!p.pins.remove(key)) {
-                    if (p.pins.length >= 3) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Lepas satu badge terlebih dahulu.'),
-                        ),
-                      );
-                      return;
-                    }
-                    p.pins.add(key);
-                  }
-                  update();
-                },
-                icon: Icon(
-                  p.pins.contains(key)
-                      ? Icons.push_pin
-                      : Icons.push_pin_outlined,
+    const SizedBox(height: 12),
+    Box(
+      Column(
+        children: [
+          for (final (i, key) in badges.keys.indexed)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: CircleAvatar(
+                backgroundColor: p.earned.containsKey(key) ? ink : mist,
+                child: Icon(
+                  [
+                    Icons.flag,
+                    Icons.star,
+                    Icons.translate,
+                    Icons.explore,
+                    Icons.diamond,
+                    Icons.route,
+                    Icons.bolt,
+                    Icons.lightbulb,
+                    Icons.search,
+                    Icons.grid_view,
+                    Icons.lightbulb_outline,
+                    Icons.abc,
+                    Icons.electrical_services,
+                  ][i],
+                  color: p.earned.containsKey(key) ? panel : soft,
                 ),
-              )
-            : const Icon(Icons.lock_outline),
+              ),
+              title: Text(key),
+              subtitle: Text(
+                [
+                  badges[key],
+                  if (p.earned.containsKey(key)) p.earned[key],
+                ].join(' · '),
+              ),
+              trailing: p.earned.containsKey(key)
+                  ? IconButton(
+                      tooltip: 'Sematkan',
+                      onPressed: () {
+                        if (!p.pins.remove(key)) {
+                          if (p.pins.length >= 3) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text(
+                                  'Lepas satu badge terlebih dahulu.',
+                                ),
+                              ),
+                            );
+                            return;
+                          }
+                          p.pins.add(key);
+                        }
+                        update();
+                      },
+                      icon: Icon(
+                        p.pins.contains(key)
+                            ? Icons.push_pin
+                            : Icons.push_pin_outlined,
+                      ),
+                    )
+                  : const Icon(Icons.lock_outline),
+            ),
+        ],
       ),
-    const Divider(),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+    ),
     TextButton.icon(
       onPressed: () {
         select(1);
@@ -889,41 +903,59 @@ class _HomeState extends State<Home> {
       label: Text('Lemari · ${p.owned.length} dari ${shop.length} item'),
     ),
     const Text('Statistik dan rekor', style: heading),
-    for (final g in [
-      ...Game.catalog,
-      if (p.stats.containsKey('color')) Game.color,
-    ])
-      ExpansionTile(
-        tilePadding: EdgeInsets.zero,
-        title: Text(g == Game.color ? 'Color Puzzle · Riwayat' : g.title),
-        subtitle: Text('${p.stats[g.name]?['count'] ?? 0} sesi selesai'),
+    const SizedBox(height: 12),
+    Box(
+      Column(
         children: [
-          if (p.stats[g.name] == null) const Text('Belum ada rekor.'),
-          for (final level in g.levels)
-            if (p.stats[g.name]?[level] != null)
-              ListTile(
-                title: Text(level),
-                subtitle: Text(p.recordText(g, level)),
-              ),
+          for (final g in [
+            ...Game.catalog,
+            if (p.stats.containsKey('color')) Game.color,
+          ])
+            ExpansionTile(
+              tilePadding: EdgeInsets.zero,
+              leading: GameIcon(g, size: 39),
+              title: Text(g == Game.color ? 'Color Puzzle · Riwayat' : g.title),
+              subtitle: Text('${p.stats[g.name]?['count'] ?? 0} sesi selesai'),
+              children: [
+                if (p.stats[g.name] == null) const Text('Belum ada rekor.'),
+                for (final level in g.levels)
+                  if (p.stats[g.name]?[level] != null)
+                    ListTile(
+                      title: Text(level),
+                      subtitle: Text(p.recordText(g, level)),
+                    ),
+              ],
+            ),
         ],
       ),
-    const SizedBox(height: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+    ),
+    const SizedBox(height: 22),
     const Text('Pengaturan', style: heading),
-    for (final e in {
-      'sound': 'Suara',
-      'haptic': 'Getaran',
-      'still': 'Kurangi animasi',
-      if (p.active.containsKey('color') || p.legacy.containsKey('color'))
-        'assist': 'Pola dan koordinat Color Puzzle',
-    }.entries)
-      SwitchListTile(
-        contentPadding: EdgeInsets.zero,
-        title: Text(e.value),
-        value: p.state[e.key],
-        onChanged: (v) {
-          update(p.setting(e.key, v));
-        },
+    const SizedBox(height: 12),
+    Box(
+      Column(
+        children: [
+          for (final e in {
+            'sound': 'Suara',
+            'haptic': 'Getaran',
+            'still': 'Kurangi animasi',
+            if (p.active.containsKey('color') || p.legacy.containsKey('color'))
+              'assist': 'Pola dan koordinat Color Puzzle',
+          }.entries)
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(e.value),
+              value: p.state[e.key],
+              onChanged: (v) {
+                update(p.setting(e.key, v));
+              },
+            ),
+        ],
       ),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+    ),
+    const SizedBox(height: 14),
     const Text(
       'Data hanya tersimpan di perangkat ini. Menghapus data aplikasi akan menghapus progres dan koleksi.',
       style: TextStyle(color: soft),
@@ -932,33 +964,36 @@ class _HomeState extends State<Home> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
+      toolbarHeight: 66,
       title: page == 0
           ? Semantics(
               label: 'Logiq',
               header: true,
-              child: CustomPaint(
-                size: const Size(102, 24),
+              child: const CustomPaint(
+                size: Size(116, 23),
                 painter: LogiqMark(),
               ),
             )
-          : Semantics(
-              label: page == 1 ? 'Toko' : 'Profil',
-              header: true,
-              child: CustomPaint(
-                size: Size(page == 1 ? 81 : 123, 24),
-                painter: LogiqMark(page == 1 ? 'TOKO' : 'PROFIL'),
-              ),
+          : Text(
+              page == 1 ? 'Toko' : 'Profil',
+              style: heading.copyWith(fontSize: 26),
             ),
       actions: [
         TextButton.icon(
+          style: TextButton.styleFrom(
+            backgroundColor: panel,
+            minimumSize: const Size(48, 38),
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            side: const BorderSide(color: silver),
+          ),
           onPressed: () => select(1),
-          icon: const Icon(Icons.monetization_on, color: gold),
+          icon: const Icon(Icons.toll_rounded, size: 21),
           label: Text(
             '${p.gold} Gold',
-            style: const TextStyle(color: gold, fontWeight: FontWeight.bold),
+            style: const TextStyle(fontWeight: FontWeight.bold),
           ),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: 16),
       ],
     ),
     body: SafeArea(
@@ -977,24 +1012,7 @@ class _HomeState extends State<Home> {
         ),
       ),
     ),
-    bottomNavigationBar: NavigationBar(
-      selectedIndex: page,
-      onDestinationSelected: select,
-      destinations: const [
-        NavigationDestination(
-          icon: Icon(Icons.sports_esports_rounded),
-          label: 'Beranda',
-        ),
-        NavigationDestination(
-          icon: Icon(Icons.storefront_rounded),
-          label: 'Toko',
-        ),
-        NavigationDestination(
-          icon: Icon(Icons.person_rounded),
-          label: 'Profil',
-        ),
-      ],
-    ),
+    bottomNavigationBar: Dock(page, select),
   );
 }
 

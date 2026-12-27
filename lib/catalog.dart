@@ -24,7 +24,7 @@ extension Catalog on Game {
     Game.memory => 'Petak 2, 5, 1 menyala. Saat Giliranmu, ketuk 2 → 5 → 1.',
     Game.differences =>
       'Jika arah bendera berubah, ketuk bendera di salah satu gambar.',
-    Game.math => '7 + 8 → pilih 15',
+    Game.math => 'Untuk 7 + 8, pilih 15.',
     Game.color => 'Tukar A2 dengan B2 agar baris A lengkap.',
     Game.maze => 'Jika sisi kanan terbuka, geser ke kanan satu petak.',
     Game.sudoku => 'Baris 1 2 3 4 _ 6 7 8 9 masih perlu angka 5.',

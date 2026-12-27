@@ -21,7 +21,7 @@ class _LightDemoState extends State<LightDemo> {
         board[4] == 1
             ? 'Coba ketuk lampu tengah'
             : 'Lima lampu padam! Ketuk lagi untuk mengulang.',
-        style: const TextStyle(color: mint),
+        style: const TextStyle(color: ink),
       ),
       const SizedBox(height: 8),
       SizedBox.square(
@@ -50,15 +50,15 @@ Widget lightTile(int i, bool on, VoidCallback? tap) => Semantics(
   label: 'Lampu ${i + 1} ${on ? 'nyala' : 'padam'}',
   button: tap != null,
   child: Material(
-    color: on ? gold : panel,
+    color: on ? panel : graphite,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(10),
       side: BorderSide(
         color: tap == null
-            ? ink
+            ? silver
             : on
-            ? paper
-            : const Color(0xff565b61),
+            ? line
+            : ink,
         width: 2,
       ),
     ),
@@ -67,7 +67,7 @@ Widget lightTile(int i, bool on, VoidCallback? tap) => Semantics(
       onTap: tap,
       child: Icon(
         on ? Icons.lightbulb : Icons.lightbulb_outline,
-        color: on ? ink : soft,
+        color: on ? ink : line,
         size: 28,
       ),
     ),
@@ -88,9 +88,11 @@ class SignalTile extends StatelessWidget {
   });
   @override
   Widget build(BuildContext context) {
-    final c = active ? mint : soft;
+    final c = active ? panel : soft;
     return Material(
-      color: active ? const Color(0xff21443f) : panel,
+      color: active ? graphite : silver,
+      borderRadius: BorderRadius.circular(9),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: tap,
         child: Stack(
@@ -115,13 +117,13 @@ class SignalTile extends StatelessWidget {
               Container(
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: source ? gold : ink,
+                  color: source ? panel : ink,
                   border: Border.all(
                     color: source
-                        ? gold
+                        ? panel
                         : active
-                        ? mint
-                        : violet,
+                        ? panel
+                        : steel,
                     width: 3,
                   ),
                 ),
@@ -134,8 +136,8 @@ class SignalTile extends StatelessWidget {
                   color: source
                       ? ink
                       : active
-                      ? mint
-                      : violet,
+                      ? panel
+                      : steel,
                   size: 22,
                 ),
               ),
@@ -166,18 +168,15 @@ class CrosswordView extends StatelessWidget {
         label: 'Kotak ${i + 1}${locked ? ', terkunci' : ''}',
         child: Material(
           color: locked
-              ? mint
+              ? ink
               : active
               ? wrong
-                    ? const Color(0xffffadab)
-                    : paper
-              : panel,
+                    ? const Color(0xffffd9da)
+                    : panel
+              : silver,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(6),
-            side: BorderSide(
-              color: active ? violet : const Color(0xff656b73),
-              width: active ? 2 : 1,
-            ),
+            side: BorderSide(color: active ? ink : line, width: active ? 2 : 1),
           ),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
@@ -196,7 +195,7 @@ class CrosswordView extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
-                        color: locked || active ? ink : paper,
+                        color: locked ? panel : ink,
                       ),
                     ),
                   ),
@@ -206,7 +205,10 @@ class CrosswordView extends StatelessWidget {
                       padding: const EdgeInsets.fromLTRB(6, 7, 5, 1),
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
-                        child: Text(value, style: heading.copyWith(color: ink)),
+                        child: Text(
+                          value,
+                          style: heading.copyWith(color: locked ? panel : ink),
+                        ),
                       ),
                     ),
                   ),
@@ -227,7 +229,7 @@ class CrosswordView extends StatelessWidget {
       children: [
         Text(
           '${s.clueTitle}   ·   ${s.progress}',
-          style: heading.copyWith(color: mint, fontSize: 17),
+          style: heading.copyWith(color: ink, fontSize: 17),
         ),
         Text(s.entry.clue, style: const TextStyle(fontSize: 16)),
         const SizedBox(height: 10),
@@ -253,7 +255,7 @@ class CrosswordView extends StatelessWidget {
                 ? 'Sudah benar. Pilih kata lain.'
                 : 'Belum cocok. Hapus huruf terakhir.',
             textAlign: TextAlign.center,
-            style: const TextStyle(color: gold),
+            style: const TextStyle(color: graphite),
           ),
         if (!solved)
           Wrap(
@@ -298,7 +300,7 @@ class CrosswordView extends StatelessWidget {
           ],
         ),
         const Text(
-          'Ketuk persimpangan untuk berganti arah. Kotak mint terkunci. Bantuan mengunci satu huruf dan mengulang isian sementara.',
+          'Ketuk persimpangan untuk berganti arah. Kotak hitam terkunci. Bantuan mengunci satu huruf dan mengulang isian sementara.',
           style: TextStyle(color: soft),
         ),
       ],
@@ -312,40 +314,55 @@ Widget chainExample() => Box(
     children: [
       Text.rich(
         TextSpan(
-          style: heading.copyWith(fontSize: 17, color: paper),
+          style: heading.copyWith(fontSize: 17, color: soft),
           children: const [
             TextSpan(text: 'BUK'),
             TextSpan(
               text: 'U',
-              style: TextStyle(color: mint),
+              style: TextStyle(
+                color: ink,
+                decoration: TextDecoration.underline,
+              ),
             ),
             TextSpan(text: ' → '),
             TextSpan(
               text: 'U',
-              style: TextStyle(color: mint),
+              style: TextStyle(
+                color: ink,
+                decoration: TextDecoration.underline,
+              ),
             ),
             TextSpan(text: 'LA'),
             TextSpan(
               text: 'R',
-              style: TextStyle(color: gold),
+              style: TextStyle(
+                color: ink,
+                decoration: TextDecoration.underline,
+              ),
             ),
             TextSpan(text: ' → '),
             TextSpan(
               text: 'R',
-              style: TextStyle(color: gold),
+              style: TextStyle(
+                color: ink,
+                decoration: TextDecoration.underline,
+              ),
             ),
             TextSpan(text: 'OT'),
             TextSpan(
               text: 'I',
-              style: TextStyle(color: violet),
+              style: TextStyle(
+                color: ink,
+                decoration: TextDecoration.underline,
+              ),
             ),
           ],
         ),
       ),
       const SizedBox(height: 6),
       const Text('Sekarang ketik kata berawalan I'),
-      const Text('Misalnya IKAN', style: TextStyle(color: mint)),
+      const Text('Misalnya IKAN', style: TextStyle(color: ink)),
     ],
   ),
-  color: ink,
+  color: silver,
 );
