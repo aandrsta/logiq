@@ -1,301 +1,226 @@
 part of 'art.dart';
 
+// Original instrument pictograms. All paths are specified on a 96-unit grid.
+// Small marks drop the secondary engraving to keep the silhouette legible.
 const _metal = LinearGradient(
   begin: Alignment.topLeft,
   end: Alignment.bottomRight,
-  colors: [panel, silver, Color(0xff8d98a8), Color(0xfff8fbff), line, steel],
-  stops: [0, .27, .49, .58, .75, 1],
+  colors: [paper, mist, Color(0xffc4b491)],
 );
 const _carbon = LinearGradient(
   begin: Alignment.topLeft,
   end: Alignment.bottomRight,
-  colors: [steel, graphite, ink, Color(0xff535d6b)],
-  stops: [0, .39, .71, 1],
+  colors: [graphite, ink, Color(0xff0c2122)],
 );
 
 class _GameArt extends CustomPainter {
   final Game game;
   const _GameArt(this.game);
   @override
-  bool shouldRepaint(_GameArt old) => old.game != game;
+  bool shouldRepaint(_GameArt old) => game != old.game;
   @override
-  void paint(Canvas canvas, Size size) {
-    canvas.scale(size.width / 100);
-    canvas.save();
-    canvas.translate(50, 90);
-    canvas.scale(1, .16);
-    canvas.drawCircle(
-      Offset.zero,
-      40,
-      Paint()
-        ..shader = const RadialGradient(
-          colors: [Color(0x50263140), Color(0x00263140)],
-        ).createShader(Rect.fromCircle(center: Offset.zero, radius: 40)),
-    );
-    canvas.restore();
-    canvas.translate(50, 46);
-    canvas.rotate(-.18);
-    canvas.scale(1, .96);
-
-    Path slab(double x, double y, double w, double h, [double radius = 4]) =>
-        Path()..addRRect(
-          RRect.fromRectAndRadius(
-            Rect.fromCenter(center: Offset(x, y), width: w, height: h),
-            Radius.circular(radius),
-          ),
-        );
-    Path disk(double x, double y, double r) =>
-        Path()..addOval(Rect.fromCircle(center: Offset(x, y), radius: r));
-    void fill(Path path, Color color) =>
-        canvas.drawPath(path, Paint()..color = color);
-    void stroke(Path path, Color color, double width) => canvas.drawPath(
-      path,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeJoin = StrokeJoin.round
-        ..strokeCap = StrokeCap.round
-        ..color = color
-        ..strokeWidth = width,
-    );
-    void bevel(Path shape, {bool dark = false, int depth = 5}) {
-      final bounds = shape.getBounds();
-      final side = Paint()
-        ..shader = const LinearGradient(
-          colors: [ink, steel, graphite, ink, steel, graphite],
-          stops: [0, .12, .36, .68, .84, 1],
-        ).createShader(bounds);
-      for (int i = depth; i > 0; i--) {
-        canvas.drawPath(shape.shift(Offset(-i * .7, i.toDouble())), side);
+  void paint(Canvas c, Size size) {
+    c.scale(size.width / 96);
+    final small = size.width < 48;
+    final pen = Paint()
+      ..color = ink
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = small ? 6 : 3.8
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    final solid = Paint()..color = ink;
+    void path(List<double> points) {
+      final p = Path()..moveTo(points[0], points[1]);
+      for (int i = 2; i < points.length; i += 2) {
+        p.lineTo(points[i], points[i + 1]);
       }
-      canvas.drawPath(
-        shape,
-        Paint()..shader = (dark ? _carbon : _metal).createShader(bounds),
-      );
-      stroke(shape, dark ? soft : steel, 1);
-      canvas.save();
-      canvas.clipPath(shape);
-      stroke(
-        shape.shift(const Offset(.6, 1)),
-        dark ? Colors.white30 : Colors.white70,
-        1.4,
-      );
-      canvas.restore();
+      c.drawPath(p, pen);
     }
 
-    void letter(String text, double x, double y, double font, Color color) {
-      final painter = TextPainter(
+    void plate(
+      double x,
+      double y,
+      double w,
+      double h, {
+      double r = 4,
+      bool fill = false,
+    }) {
+      c.drawRRect(
+        RRect.fromRectAndRadius(Rect.fromLTWH(x, y, w, h), Radius.circular(r)),
+        fill ? solid : pen,
+      );
+    }
+
+    void dot(double x, double y, double r, {bool fill = false}) =>
+        c.drawCircle(Offset(x, y), r, fill ? solid : pen);
+    void stamp(String value, double x, double y, double font) {
+      final t = TextPainter(
         text: TextSpan(
-          text: text,
+          text: value,
           style: TextStyle(
-            fontFamily: 'Roboto',
-            color: color,
-            fontWeight: FontWeight.w700,
+            fontFamily: 'Space',
             fontSize: font,
+            color: ink,
+            fontWeight: FontWeight.w700,
           ),
         ),
         textDirection: TextDirection.ltr,
       )..layout();
-      painter.paint(
-        canvas,
-        Offset(x - painter.width / 2, y - painter.height / 2),
-      );
-      painter.dispose();
+      t.paint(c, Offset(x - t.width / 2, y - t.height / 2));
+      t.dispose();
     }
-
-    Path cross(double x, double y) => Path.combine(
-      PathOperation.union,
-      slab(x, y, 32, 10),
-      slab(x, y, 10, 32),
-    );
 
     switch (game) {
       case Game.math:
-        bevel(cross(-17, -18));
-        bevel(slab(21, -17, 30, 10), dark: true);
-        canvas.save();
-        canvas.translate(-18, 19);
-        canvas.rotate(pi / 4);
-        bevel(cross(0, 0), dark: true);
-        canvas.restore();
-        for (final y in [12.0, 25.0]) {
-          bevel(slab(21, y, 30, 9));
-        }
+        plate(17, 6, 62, 84, r: 8);
+        plate(25, 15, 46, 16, r: 3, fill: true);
+        path([29, 47, 43, 47]);
+        path([36, 40, 36, 54]);
+        path([55, 47, 68, 47]);
+        path([30, 65, 42, 77]);
+        path([30, 77, 42, 65]);
+        path([55, 67, 68, 67]);
+        path([55, 75, 68, 75]);
       case Game.lights:
-        bevel(slab(0, 28, 23, 14, 7), dark: true);
-        for (final y in [18.0, 24.0]) {
-          bevel(slab(0, y, 26, 5), depth: 2);
-        }
-        bevel(
+        c.drawPath(
           Path()
-            ..moveTo(-12, 14)
-            ..cubicTo(-12, 4, -26, 2, -26, -13)
-            ..cubicTo(-26, -47, 26, -47, 26, -13)
-            ..cubicTo(26, 2, 12, 4, 12, 14)
+            ..moveTo(36, 67)
+            ..cubicTo(36, 54, 23, 55, 23, 37)
+            ..cubicTo(23, 6, 73, 6, 73, 37)
+            ..cubicTo(73, 55, 60, 54, 60, 67)
             ..close(),
-          depth: 4,
+          pen,
         );
-        stroke(
+        path([37, 75, 59, 75]);
+        path([41, 83, 55, 83]);
+        if (!small) path([46, 88, 50, 88]);
+        c.drawPath(
           Path()
-            ..moveTo(-4, 13)
-            ..lineTo(-4, -6)
-            ..cubicTo(-4, -16, -15, -12, -10, -6)
-            ..cubicTo(-7, -1, 8, -1, 11, -7)
-            ..cubicTo(14, -14, 4, -15, 4, -6)
-            ..lineTo(4, 13),
-          graphite,
-          2.7,
+            ..moveTo(44, 66)
+            ..lineTo(39, 38)
+            ..quadraticBezierTo(48, 51, 57, 38)
+            ..lineTo(52, 66),
+          pen,
         );
-        stroke(
-          Path()
-            ..moveTo(-19, -14)
-            ..quadraticBezierTo(-17, -26, -6, -29),
-          panel,
-          3.5,
-        );
-        for (final x in [-1.0, 1.0]) {
-          for (final dy in [-17.0, 0.0, 17.0]) {
-            stroke(
-              Path()
-                ..moveTo(33 * x, -12 + dy * .82)
-                ..lineTo(40 * x, -12 + dy),
-              soft,
-              3,
-            );
-          }
-        }
+        path([11, 11, 18, 18]);
+        path([78, 18, 85, 11]);
+        path([6, 36, 13, 36]);
+        path([83, 36, 90, 36]);
       case Game.crossword:
-      case Game.vocab:
-        for (final (x, y, c, dark) in [
-          if (game == Game.crossword) ...[
-            (0, -25, 'A', false),
-            (-25, 0, 'B', false),
-            (0, 0, 'C', true),
-            (25, 0, 'D', false),
-            (0, 25, 'E', true),
-          ] else ...[
-            (-15, -14, 'A', true),
-            (14, 13, 'B', false),
-          ],
+        for (final (x, y, l) in [
+          (11.0, 11.0, 'B'),
+          (51.0, 11.0, 'U'),
+          (11.0, 51.0, 'O'),
         ]) {
-          final w = game == Game.crossword ? 24.0 : 43.0;
-          bevel(
-            slab(x.toDouble(), y.toDouble(), w, w, 5),
-            dark: dark,
-            depth: 4,
-          );
-          letter(c, x.toDouble(), y.toDouble(), w * .67, dark ? panel : ink);
+          plate(x, y, 34, 34);
+          stamp(l, x + 17, y + 17, 25);
+        }
+        if (!small) {
+          path([56, 68, 80, 68, 74, 62]);
+          path([80, 68, 74, 74]);
         }
       case Game.signal:
-        final bolt = Path()
-          ..moveTo(12, -40)
-          ..lineTo(-23, 3)
-          ..lineTo(-4, 3)
-          ..lineTo(-11, 36)
-          ..lineTo(26, -10)
-          ..lineTo(7, -10)
-          ..close();
-        bevel(
-          Path.combine(
-            PathOperation.difference,
-            disk(0, -2, 34),
-            disk(0, -2, 28),
-          ),
-          dark: true,
-          depth: 4,
+        path([19, 52, 9, 52, 9, 29, 36, 29]);
+        path([63, 29, 83, 29, 83, 63, 65, 63, 65, 75]);
+        dot(65, 83, 7);
+        c.drawPath(
+          Path()
+            ..moveTo(54, 5)
+            ..lineTo(24, 51)
+            ..lineTo(43, 51)
+            ..lineTo(34, 82)
+            ..lineTo(68, 35)
+            ..lineTo(49, 35)
+            ..close(),
+          solid,
         );
-        bevel(bolt);
       case Game.maze:
-        bevel(slab(0, -2, 66, 66, 12), dark: true);
-        stroke(
-          Path()
-            ..moveTo(-23, 5)
-            ..lineTo(-23, -25)
-            ..lineTo(10, -25)
-            ..moveTo(22, -25)
-            ..lineTo(22, 7)
-            ..lineTo(0, 7)
-            ..lineTo(0, 20)
-            ..lineTo(22, 20)
-            ..moveTo(-23, 21)
-            ..lineTo(-11, 21)
-            ..lineTo(-11, -13)
-            ..lineTo(10, -13)
-            ..lineTo(10, -4),
-          silver,
-          5,
-        );
-        fill(disk(-23, 6, 4), panel);
+        path([12, 30, 12, 8, 86, 8, 86, 52]);
+        path([12, 48, 12, 86, 49, 86]);
+        path([30, 8, 30, 50, 50, 50, 50, 28, 68, 28]);
+        path([12, 67, 48, 67]);
+        dot(12, 39, 4, fill: true);
+        path([65, 87, 65, 53, 88, 62, 65, 71]);
       case Game.differences:
-        canvas.rotate(.14);
-        canvas.save();
-        canvas.translate(17, 16);
-        canvas.rotate(-pi / 4);
-        bevel(slab(0, 0, 12, 41, 6), dark: true);
-        canvas.restore();
-        fill(disk(-8, -10, 24), silver);
-        bevel(
-          Path.combine(
-            PathOperation.difference,
-            disk(-8, -10, 28),
-            disk(-8, -10, 20),
-          ),
-        );
-        stroke(
-          Path()
-            ..moveTo(-22, -10)
-            ..quadraticBezierTo(-20, -21, -9, -24),
-          panel,
-          4,
-        );
+        path([62, 21, 60, 10, 6, 22, 18, 77, 26, 75]);
+        plate(32, 26, 56, 59);
+        dot(71, 43, 6);
+        path([33, 71, 48, 49, 61, 66, 69, 57, 87, 72]);
       case Game.guess:
-        bevel(
-          Path.combine(
-            PathOperation.union,
-            slab(0, -6, 67, 53, 15),
-            Path()
-              ..moveTo(-21, 15)
-              ..lineTo(-22, 34)
-              ..lineTo(0, 15)
-              ..close(),
-          ),
-        );
-        letter('?', 0, -8, 44, ink);
-      case Game.chain:
-        canvas.rotate(pi / 4);
-        for (final y in [-17.0, 17.0]) {
-          bevel(
-            Path.combine(
-              PathOperation.difference,
-              slab(0, y, 32, 48, 16),
-              slab(0, y, 15, 32, 8),
-            ),
-            dark: y < 0,
-          );
+        plate(25, 8, 46, 34);
+        path([18, 30, 12, 30, 12, 51, 6, 78, 90, 78, 84, 51, 84, 30, 78, 30]);
+        path([13, 48, 83, 48]);
+        stamp('?', 48, 25, 26);
+        for (int i = 0; i < 5; i++) {
+          dot(22 + i * 13, 58, 3, fill: true);
         }
-        bevel(slab(0, 0, 9, 31), depth: 3);
-      case Game.logic:
-        bevel(
-          Path.combine(
-            PathOperation.difference,
-            Path.combine(
-              PathOperation.union,
-              slab(0, 5, 56, 55, 8),
-              disk(-1, -26, 11),
-            ),
-            disk(27, 5, 10),
-          ),
-        );
-        fill(disk(-8, 4, 9), graphite);
-        fill(disk(-8, 4, 4), silver);
+        path([27, 69, 69, 69]);
+      case Game.chain:
+        plate(9, 14, 78, 31, r: 7);
+        path([21, 29, 75, 29]);
+        path([26, 30, 26, 73, 19, 84, 64, 84, 71, 73, 71, 30]);
+        stamp('Aa', 48, 55, 25);
+        if (!small) path([35, 72, 58, 72]);
       case Game.sudoku:
-      case Game.color:
+        plate(9, 9, 78, 78);
+        for (final i in [35.0, 61.0]) {
+          path([9, i, 87, i]);
+          path([i, 9, i, 87]);
+        }
+        stamp('9', 48, 48, 21);
+        if (!small) {
+          stamp('5', 22, 22, 21);
+          stamp('2', 74, 74, 21);
+        }
+      case Game.vocab:
+        path([
+          48,
+          26,
+          37,
+          18,
+          8,
+          18,
+          8,
+          73,
+          37,
+          73,
+          48,
+          80,
+          59,
+          73,
+          88,
+          73,
+          88,
+          18,
+          59,
+          18,
+          48,
+          26,
+          48,
+          80,
+        ]);
+        stamp('A', 28, 46, 28);
+        path([57, 36, 79, 36]);
+        path([68, 29, 68, 36]);
+        path([75, 37, 68, 51, 57, 59]);
+        path([60, 42, 68, 52, 79, 59]);
+      case Game.logic:
+        plate(10, 8, 55, 74);
+        path([22, 23, 52, 23]);
+        path([22, 35, 41, 35]);
+        path([22, 49, 30, 49]);
+        dot(57, 58, 20, fill: true);
+        c.drawCircle(const Offset(57, 58), 15, Paint()..color = lcd);
+        path([71, 73, 87, 89]);
+        stamp('?', 57, 58, 23);
       case Game.memory:
+      case Game.color:
         for (int i = 0; i < 9; i++) {
-          final x = (i % 3 - 1) * 23.0, y = (i ~/ 3 - 1) * 23.0;
-          final dark = [0, 4, 5, 7].contains(i);
-          bevel(slab(x, y, 21, 21, 5), dark: dark, depth: 4);
-          if (game == Game.sudoku && dark) letter('${i + 1}', x, y, 16, panel);
-          if (game == Game.memory && dark) fill(disk(x, y, 3), paper);
+          final x = 10.0 + i % 3 * 27, y = 10.0 + i ~/ 3 * 27;
+          final dark = game == Game.color
+              ? [0, 2, 6, 8].contains(i)
+              : [1, 4, 5].contains(i);
+          plate(x, y, 22, 22, r: game == Game.memory ? 7 : 2, fill: dark);
         }
     }
   }

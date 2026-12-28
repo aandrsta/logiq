@@ -46,6 +46,7 @@ $initial = Get-LogiqProfile
 if ($initial.active.math -or $initial.legacy.math -or $initial.version -eq 1) {
     throw 'Use an emulator without an existing Math Quiz or legacy save.'
 }
+Select-LogiqControl 'Daftar'
 Select-LogiqControl 'Math Quiz'
 Select-LogiqControl 'Mudah'
 $null = Find-LogiqControl 'Jeda'

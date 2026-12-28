@@ -50,25 +50,39 @@ Widget lightTile(int i, bool on, VoidCallback? tap) => Semantics(
   label: 'Lampu ${i + 1} ${on ? 'nyala' : 'padam'}',
   button: tap != null,
   child: Material(
-    color: on ? panel : graphite,
-    shape: RoundedRectangleBorder(
-      borderRadius: controlRadius,
-      side: BorderSide(
-        color: tap == null
-            ? silver
-            : on
-            ? line
-            : ink,
-        width: 2,
-      ),
-    ),
-    clipBehavior: Clip.antiAlias,
+    color: Colors.transparent,
     child: InkWell(
+      enableFeedback: false,
       onTap: tap,
-      child: Icon(
-        on ? Icons.lightbulb : Icons.lightbulb_outline,
-        color: on ? ink : line,
-        size: 28,
+      child: Keycap(
+        face: ink,
+        child: Center(
+          child: LayoutBuilder(
+            builder: (context, box) {
+              final side = (box.maxWidth * .55).clamp(24.0, 50.0);
+              return AnimatedContainer(
+                duration: motion(context, 70),
+                width: side,
+                height: side,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: on ? honey : graphite,
+                  border: Border.all(color: on ? pumpkin : line, width: 2),
+                  boxShadow: on
+                      ? const [
+                          BoxShadow(color: Color(0x88ffad32), blurRadius: 8),
+                        ]
+                      : null,
+                ),
+                child: Icon(
+                  on ? Icons.lightbulb : Icons.lightbulb_outline,
+                  color: on ? ink : line,
+                  size: side * .68,
+                ),
+              );
+            },
+          ),
+        ),
       ),
     ),
   ),
@@ -88,12 +102,13 @@ class SignalTile extends StatelessWidget {
   });
   @override
   Widget build(BuildContext context) {
-    final c = active ? panel : soft;
+    final c = active ? honey : silver;
     return Material(
-      color: active ? graphite : silver,
+      color: active ? ink : graphite,
       borderRadius: controlRadius,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
+        enableFeedback: false,
         onTap: tap,
         child: Stack(
           alignment: Alignment.center,
@@ -113,17 +128,19 @@ class SignalTile extends StatelessWidget {
                     child: ColoredBox(color: c),
                   ),
                 ),
+            if (active && !source && !target)
+              const Icon(Icons.circle, size: 8, color: ink),
             if (source || target)
               Container(
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: source ? panel : ink,
+                  color: source ? honey : ink,
                   border: Border.all(
                     color: source
                         ? panel
                         : active
                         ? panel
-                        : steel,
+                        : silver,
                     width: 3,
                   ),
                 ),
@@ -137,7 +154,7 @@ class SignalTile extends StatelessWidget {
                       ? ink
                       : active
                       ? panel
-                      : steel,
+                      : silver,
                   size: 22,
                 ),
               ),
@@ -172,8 +189,8 @@ class CrosswordView extends StatelessWidget {
               : active
               ? wrong
                     ? const Color(0xffffd9da)
-                    : panel
-              : silver,
+                    : lcd
+              : panel,
           shape: RoundedRectangleBorder(
             borderRadius: controlRadius,
             side: BorderSide(color: active ? ink : line, width: active ? 2 : 1),
@@ -181,6 +198,7 @@ class CrosswordView extends StatelessWidget {
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             key: ValueKey('cell$i'),
+            enableFeedback: false,
             onTap: () => act(() => s.selectWord(i)),
             child: Stack(
               alignment: Alignment.center,
@@ -231,7 +249,45 @@ class CrosswordView extends StatelessWidget {
           '${s.clueTitle}   ·   ${s.progress}',
           style: heading.copyWith(color: ink, fontSize: 17),
         ),
-        Text(s.entry.clue, style: const TextStyle(fontSize: 16)),
+        const SizedBox(height: 8),
+        Display(
+          child: Text(s.entry.clue, style: const TextStyle(fontSize: 16)),
+        ),
+        ExpansionTile(
+          title: const Text('Pilih kata'),
+          leading: const Icon(Icons.list),
+          children: [
+            const Text('Ganti kata menghapus isian sementara.'),
+            for (final (i, e) in s.entries.indexed)
+              Builder(
+                builder: (context) => ListTile(
+                  selected: i == s.index,
+                  title: Text(
+                    '${s.number(e.start)} ${e.down ? 'Menurun' : 'Mendatar'}',
+                  ),
+                  subtitle: Text(e.clue),
+                  onTap: () {
+                    ExpansibleController.of(context).collapse();
+                    if (i == s.index) return;
+                    act(() {
+                      final cell = e
+                          .cells(s.size)
+                          .firstWhere(
+                            (c) =>
+                                s.entries
+                                    .where((w) => w.cells(s.size).contains(c))
+                                    .length ==
+                                1,
+                            orElse: () => e.start,
+                          );
+                      s.selectWord(cell);
+                      if (s.index != i) s.selectWord(cell);
+                    });
+                  },
+                ),
+              ),
+          ],
+        ),
         const SizedBox(height: 10),
         Center(
           child: SizedBox.square(
@@ -268,7 +324,9 @@ class CrosswordView extends StatelessWidget {
                   dimension: 48,
                   child: FilledButton(
                     key: ValueKey('rack$i'),
-                    style: FilledButton.styleFrom(padding: EdgeInsets.zero),
+                    style: keyStyle().copyWith(
+                      padding: const WidgetStatePropertyAll(EdgeInsets.zero),
+                    ),
                     onPressed: wrong ? null : () => act(() => s.place(i)),
                     child: Text(c, style: heading),
                   ),

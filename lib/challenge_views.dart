@@ -100,15 +100,15 @@ class _MemoryBoardState extends State<MemoryBoard> {
                     liveRegion: lit,
                     child: Material(
                       color: lit
-                          ? ink
+                          ? honey
                           : selected >= 0
-                          ? graphite
-                          : panel,
+                          ? leaf
+                          : ink,
                       shape: RoundedRectangleBorder(
                         borderRadius: controlRadius,
                         side: BorderSide(
                           width: lit ? 4 : 1,
-                          color: lit ? steel : line,
+                          color: lit ? brick : steel,
                         ),
                       ),
                       clipBehavior: Clip.antiAlias,
@@ -127,7 +127,11 @@ class _MemoryBoardState extends State<MemoryBoard> {
                               number > 0 ? '$number' : '·',
                               style: heading.copyWith(
                                 fontSize: 26,
-                                color: number > 0 ? panel : steel,
+                                color: lit
+                                    ? ink
+                                    : number > 0
+                                    ? panel
+                                    : line,
                               ),
                             ),
                           ),
@@ -172,32 +176,41 @@ class _ScenePairState extends State<ScenePair> {
     final wide =
         MediaQuery.orientationOf(context) == Orientation.landscape ||
         MediaQuery.sizeOf(context).width >= 700;
-    Widget picture(bool second) => AspectRatio(
-      aspectRatio: 16 / 9,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
-        child: InteractiveViewer(
-          transformationController: transform,
-          maxScale: 4,
-          child: LayoutBuilder(
-            builder: (context, box) => Semantics(
-              label:
-                  'Gambar ${second ? 2 : 1} · ${s.scene.name}. Cubit untuk zoom.',
-              // GestureDetector receives local coordinates after the inverse transform.
-              child: GestureDetector(
-                key: ValueKey(second ? 'second' : 'first'),
-                onTapUp: (e) => widget.act(() {
-                  message = s.spot(
-                    e.localPosition.dx / box.maxWidth,
-                    e.localPosition.dy / box.maxHeight,
-                  );
-                }),
-                child: CustomPaint(
-                  painter: SceneArt(
-                    s.scene,
-                    second,
-                    s.found.cast<int>().toList(),
-                    s.data['hint'],
+    Widget picture(bool second) => DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border.all(color: ink, width: 3),
+        boxShadow: lift,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(4),
+        child: AspectRatio(
+          aspectRatio: 16 / 9,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(3),
+            child: InteractiveViewer(
+              transformationController: transform,
+              maxScale: 4,
+              child: LayoutBuilder(
+                builder: (context, box) => Semantics(
+                  label:
+                      'Gambar ${second ? 2 : 1} · ${s.scene.name}. Cubit untuk zoom.',
+                  // GestureDetector receives local coordinates after the inverse transform.
+                  child: GestureDetector(
+                    key: ValueKey(second ? 'second' : 'first'),
+                    onTapUp: (e) => widget.act(() {
+                      message = s.spot(
+                        e.localPosition.dx / box.maxWidth,
+                        e.localPosition.dy / box.maxHeight,
+                      );
+                    }),
+                    child: CustomPaint(
+                      painter: SceneArt(
+                        s.scene,
+                        second,
+                        s.found.cast<int>().toList(),
+                        s.data['hint'],
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -254,6 +267,16 @@ class _ScenePairState extends State<ScenePair> {
                   icon: const Icon(Icons.lightbulb_outline),
                   label: Text('Petunjuk · ${s.data['hints']}'),
                 ),
+              ),
+              IconButton(
+                tooltip: 'Perbesar gambar',
+                onPressed: () {
+                  final scale = transform.value.getMaxScaleOnAxis() < 2
+                      ? 2.0
+                      : 4.0;
+                  transform.value = Matrix4.diagonal3Values(scale, scale, 1);
+                },
+                icon: const Icon(Icons.zoom_in),
               ),
               IconButton(
                 tooltip: 'Atur ulang zoom',

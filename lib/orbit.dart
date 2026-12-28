@@ -8,136 +8,33 @@ class Orbit extends CustomPainter {
   bool shouldRepaint(Orbit old) => banner != old.banner;
   @override
   void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    final tint = switch (banner) {
-      'Samudra' => const Color(0xff88aebd),
-      'Senja' => const Color(0xffc4a6a1),
-      _ => line,
+    final bounds = Offset.zero & size;
+    final colors = switch (banner) {
+      'Samudra' => [const Color(0xff8acdc4), blue, ink],
+      'Senja' => [const Color(0xffffd687), pumpkin, warning],
+      _ => [lcd, const Color(0xff8da889), leaf],
     };
-    canvas.drawRect(
-      rect,
-      Paint()
-        ..shader = RadialGradient(
-          center: const Alignment(.96, -.7),
-          radius: 1.55,
-          colors: [Color.lerp(tint, graphite, .38)!, graphite, ink],
-          stops: const [0, .58, 1],
-        ).createShader(rect),
-    );
-    final rng = Random(19);
-    for (int i = 0; i < 100; i++) {
-      final point = Offset(
-        size.width * rng.nextDouble(),
-        size.height * rng.nextDouble(),
-      );
-      canvas.drawCircle(
-        point,
-        rng.nextDouble() * .85,
-        Paint()..color = panel.withValues(alpha: .12 + rng.nextDouble() * .46),
-      );
-    }
-    final r = min(size.height * .47, size.width * .16);
-    canvas.save();
-    canvas.translate(size.width - r * .99, size.height * .54);
-    canvas.scale(r);
-    canvas.rotate(-.43);
-    for (final a in [1.8, 2.3, 2.65, 3.9]) {
-      canvas.drawOval(
-        Rect.fromCenter(center: Offset.zero, width: a * 2, height: a * 1.1),
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = .01
-          ..color = Colors.white24,
-      );
-    }
-
-    void ring(bool front) {
-      for (final (width, thickness, opacity) in [
-        (1.29, .022, .5),
-        (1.46, .12, .95),
-        (1.58, .046, .8),
-        (1.7, .013, .9),
-      ]) {
-        final bounds = Rect.fromCenter(
-          center: Offset.zero,
-          width: 2 * width,
-          height: width * .5,
-        );
-        canvas.drawArc(
-          bounds,
-          front ? 0 : pi,
-          pi,
-          false,
-          Paint()
-            ..shader = LinearGradient(
-              colors: [
-                steel,
-                tint,
-                panel,
-                tint,
-                soft,
-              ].map((e) => e.withValues(alpha: opacity)).toList(),
-            ).createShader(bounds)
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = thickness,
-        );
-      }
-    }
-
-    ring(false);
-    final planet = Rect.fromCircle(center: Offset.zero, radius: 1);
+    canvas.drawRect(bounds, Paint()..color = colors.first);
     canvas.drawCircle(
-      Offset.zero,
-      1,
-      Paint()
-        ..shader = RadialGradient(
-          center: const Alignment(-.32, -.87),
-          radius: .94,
-          colors: [panel, tint, steel, graphite, ink, soft],
-          stops: const [0, .26, .49, .68, .84, 1],
-        ).createShader(planet),
+      Offset(size.width * .75, size.height * .26),
+      size.shortestSide * .15,
+      Paint()..color = panel,
     );
-    canvas.save();
-    canvas.clipPath(Path()..addOval(planet));
-    for (int i = 0; i < 64; i++) {
-      final y = rng.nextDouble() * 2 - 1;
-      canvas.drawArc(
-        Rect.fromLTWH(-1.28, y - .51, 2.56, .68),
-        0,
-        pi,
-        false,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = .002 + rng.nextDouble() * .035
-          ..color = (i.isEven ? ink : panel).withValues(
-            alpha: .025 + rng.nextDouble() * .07,
-          ),
-      );
+    for (int i = 1; i <= 2; i++) {
+      final h = size.height * (.34 + .19 * i);
+      final path = Path()
+        ..moveTo(0, h)
+        ..quadraticBezierTo(
+          size.width * .35,
+          h - size.height * .27,
+          size.width,
+          h,
+        )
+        ..lineTo(size.width, size.height)
+        ..lineTo(0, size.height)
+        ..close();
+      canvas.drawPath(path, Paint()..color = colors[i]);
     }
-    canvas.restore();
-    ring(true);
-    canvas.drawCircle(
-      const Offset(-1.23, -.91),
-      .13,
-      Paint()
-        ..shader =
-            const RadialGradient(
-              center: Alignment(-.45, -.65),
-              radius: .79,
-              colors: [panel, steel, ink],
-            ).createShader(
-              Rect.fromCircle(center: const Offset(-1.23, -.91), radius: .13),
-            ),
-    );
-    canvas.restore();
-    canvas.drawRect(
-      rect,
-      Paint()
-        ..shader = const LinearGradient(
-          colors: [Color(0x22171a21), Color(0x80171a21), Color(0x00171a21)],
-          stops: [0, .59, .78],
-        ).createShader(rect),
-    );
   }
 }
 
@@ -265,7 +162,7 @@ class Pilot extends CustomPainter {
       }
       return;
     }
-    circle(50, 50, 45, soft);
+
     canvas.save();
     canvas.clipPath(
       Path()..addOval(Rect.fromCircle(center: center, radius: 44)),
@@ -284,18 +181,25 @@ class Pilot extends CustomPainter {
       LinearGradient(colors: [suit, panel, suit, soft]),
     );
     plate(50, 81, 42, 20, 10, _carbon);
-    plate(50, 82, 30, 5, 3, _metal);
+    for (int i = 0; i < 3; i++) {
+      lineTo(
+        Offset(39 + i * 8, 85),
+        Offset(44 + i * 8, 79),
+        [pumpkin, honey, lcd][i],
+        4,
+      );
+    }
     for (final x in [15.0, 85.0]) {
       plate(x, 50, 13, 22, 7, _metal);
     }
-    plate(50, 47, 69, 60, 29, _metal);
-    plate(50, 50, 60, 38, 20, _carbon);
+    plate(50, 47, 75, 60, 13, _metal);
+    plate(50, 50, 63, 38, 10, _carbon);
     plate(
       50,
       51,
       55,
       32,
-      16,
+      8,
       const LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
@@ -304,7 +208,7 @@ class Pilot extends CustomPainter {
     );
     final blink = t > .95 ? 2.0 : 13.0;
     for (final x in [39.0, 61.0]) {
-      plate(x, 51, 6, blink, 3, const LinearGradient(colors: [panel, silver]));
+      plate(x, 51, 6, blink, 3, const LinearGradient(colors: [panel, honey]));
       if (wear['Aksesori'] == 'Kacamata') {
         canvas.drawCircle(
           Offset(x, 51),

@@ -7,6 +7,8 @@ import 'package:logiq/main.dart';
 import 'package:logiq/player.dart';
 import 'package:logiq/play.dart';
 import 'package:logiq/challenges.dart';
+import 'package:logiq/art.dart';
+import 'package:logiq/crossword.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -19,58 +21,80 @@ void main() {
     final p = player();
     final s = Round.create(game, level, bank, 87);
     await p.begin(s);
-    await t.pumpWidget(MaterialApp(home: Play(p, s)));
+    await t.pumpWidget(MaterialApp(theme: logiqTheme(false), home: Play(p, s)));
     return s;
   }
 
-  testWidgets('Putar cincin satu langkah lalu geser pusat untuk kembali', (
+  testWidgets('Geser rel satu takik, lalu kembali tanpa membuka ronde', (
     t,
   ) async {
     t.view.devicePixelRatio = 1;
     t.view.physicalSize = const Size(390, 844);
     addTearDown(t.view.reset);
-    final p = player()..state['still'] = false;
-    await t.pumpWidget(Logiq(p));
-    Offset icon(String id) => t.getCenter(find.byKey(ValueKey('dial-$id')));
-    final top = icon('math');
-    final center = (top + icon('guess')) / 2;
-    await t.dragFrom(top, icon('memory') - top);
+    await t.pumpWidget(Logiq(player()..state['still'] = false));
+    final rail = find.byKey(const ValueKey('rel'));
+    expect(find.bySemanticsLabel('Pilih permainan'), findsOneWidget);
+    final center = t.getCenter(rail);
+    await t.drag(rail, const Offset(28, 0));
     await t.pumpAndSettle();
     expect(find.text('Lampu Logika'), findsOneWidget);
-    expect((icon('lights') - top).distance, lessThan(1));
-    await t.dragFrom(center, const Offset(120, 0));
+    expect(t.getCenter(rail), center);
+    await t.drag(rail, const Offset(-28, 0));
     await t.pumpAndSettle();
     expect(find.text('Math Quiz'), findsOneWidget);
+    expect(find.byType(Play), findsNothing);
     await t.pumpWidget(const SizedBox());
   });
 
-  testWidgets('Roda, kategori dan daftar berbagi pilihan game', (t) async {
+  testWidgets('Daftar petunjuk mengubah arah tanpa menghalangi jeda', (
+    t,
+  ) async {
+    t.view.devicePixelRatio = 1;
+    t.view.physicalSize = const Size(390, 844);
+    addTearDown(t.view.reset);
+    final s = await display(t, Game.crossword, 0);
+    final other = s.entries.firstWhere((e) => e != s.entry);
+    await t.tap(find.text('Pilih kata'));
+    await t.pumpAndSettle();
+    await t.tap(find.text(other.clue));
+    await t.pumpAndSettle();
+    expect(s.entry, other);
+    await t.tap(find.text('Pilih kata'));
+    await t.pumpAndSettle();
+    await t.tap(find.bySemanticsLabel('Jeda'));
+    await t.pumpAndSettle();
+    expect(find.text('Permainan dijeda'), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+  });
+  testWidgets('Rel, kategori dan daftar berbagi pilihan game', (t) async {
     t.view.devicePixelRatio = 1;
     t.view.physicalSize = const Size(390, 844);
     addTearDown(t.view.reset);
     await t.pumpWidget(Logiq(player()));
     expect(find.text('Pemain'), findsNothing);
     for (final page in ['Beranda', 'Toko', 'Profil']) {
-      expect(find.text(page), findsNothing);
+      expect(find.text(page), findsOneWidget);
       expect(
         t.getSize(find.bySemanticsLabel(page)).height,
         greaterThanOrEqualTo(48),
       );
     }
     expect(find.text('Math Quiz'), findsOneWidget);
-    await t.tap(find.byKey(const ValueKey('dial-lights')));
+    await t.tap(find.byTooltip('Game berikutnya'));
     await t.pumpAndSettle();
     expect(find.text('Lampu Logika'), findsOneWidget);
     await t.tap(find.byTooltip('Game sebelumnya'));
     await t.pumpAndSettle();
     expect(find.text('Math Quiz'), findsOneWidget);
-    await t.tap(find.text('Angka'));
+    await t.tap(find.text('Semua'));
     await t.pumpAndSettle();
-    expect(find.byKey(const ValueKey('dial-lights')), findsNothing);
+    await t.tap(find.widgetWithText(ListTile, 'Angka'));
+    await t.pumpAndSettle();
+    expect(find.text('2 game'), findsOneWidget);
     await t.tap(find.byTooltip('Pilih game acak'));
     await t.pumpAndSettle();
     expect(find.text('Sudoku'), findsOneWidget);
-    for (final label in ['Daftar', 'Roda']) {
+    for (final label in ['Daftar', 'Rel']) {
       await t.tap(find.text(label));
       await t.pumpAndSettle();
     }
@@ -109,7 +133,7 @@ void main() {
     expect(s.showing, false);
     await t.tap(cells.at(s.sequence[0]));
     await t.pump();
-    await t.tap(find.byTooltip('Jeda'));
+    await t.tap(find.bySemanticsLabel('Jeda'));
     await t.pumpAndSettle();
     await t.tap(find.text('Lanjutkan'));
     await t.pumpAndSettle();
@@ -232,7 +256,115 @@ void main() {
     await t.pumpWidget(const SizedBox());
   });
 
-  for (final w in [320.0, 360.0, 412.0]) {
+  testWidgets(
+    'Pembelian gagal dapat dicoba lagi dan dipasang setelah tersimpan',
+    (t) async {
+      t.view.devicePixelRatio = 1;
+      t.view.physicalSize = const Size(390, 844);
+      addTearDown(t.view.reset);
+      int attempts = 0;
+      final p =
+          Player(bank, (_, event) async {
+              if (event != null && ++attempts == 1) throw StateError('disk');
+            })
+            ..state['gold'] = 50
+            ..state['still'] = true;
+      await t.pumpWidget(Logiq(p));
+      Future<void> tap(String label) async {
+        await t.tap(
+          find.byType(AlertDialog).evaluate().isEmpty
+              ? find.text(label).first
+              : find.widgetWithText(FilledButton, label).last,
+        );
+        await t.pumpAndSettle();
+      }
+
+      await tap('Toko');
+      await tap('Baret stroberi');
+      await tap('Beli');
+      await tap('Beli');
+      expect(p.owned, isEmpty);
+      expect(p.gold, 50);
+      await tap('Coba lagi');
+      await tap('Beli');
+      expect(p.gold, 25);
+      expect(p.owned, contains('Baret stroberi'));
+      expect(p.wear, isEmpty);
+      await tap('Pasang');
+      expect(p.wear['Topi'], 'Baret stroberi');
+      expect(attempts, 2);
+      await t.pumpWidget(const SizedBox());
+    },
+  );
+
+  testWidgets('Profil, pengaturan dan lemari pada layar pendek', (t) async {
+    t.view.devicePixelRatio = 1;
+    t.view.physicalSize = const Size(320, 540);
+    t.platformDispatcher.textScaleFactorTestValue = 1.6;
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    addTearDown(t.view.reset);
+    final p = player()..state['name'] = 'ABCDEFGHIJKLMNOPQR';
+    await t.pumpWidget(Logiq(p));
+    Future<void> tap(String title) async {
+      final label = find.text(title);
+      if (label.evaluate().isEmpty) {
+        await t.scrollUntilVisible(
+          label,
+          165,
+          scrollable: find.byType(Scrollable).first,
+        );
+      }
+      await t.ensureVisible(label);
+      await t.pumpAndSettle();
+      await t.tap(label);
+      await t.pumpAndSettle();
+      expect(t.takeException(), isNull, reason: title);
+    }
+
+    await tap('Profil');
+    await tap('Rekor');
+    await tap('Pengaturan');
+    final sound = p.state['sound'];
+    final haptic = p.state['haptic'];
+    await tap('Suara');
+    expect(p.state['sound'], !sound);
+    expect(p.state['haptic'], haptic);
+    await tap('Getaran');
+    expect(p.state['haptic'], !haptic);
+    await tap('Toko');
+    await tap('Lemari');
+    await tap('Buka katalog');
+    await t.pumpWidget(const SizedBox());
+  });
+
+  for (final size in const [
+    Size(320, 540),
+    Size(360, 640),
+    Size(390, 844),
+    Size(412, 880),
+    Size(640, 320),
+  ]) {
+    testWidgets('Semua permainan, teks normal · $size', (t) async {
+      t.view.devicePixelRatio = 1;
+      t.view.physicalSize = size;
+      addTearDown(t.view.reset);
+      await t.pumpWidget(Logiq(player()));
+      await t.pumpAndSettle();
+      expect(
+        t.getSize(find.byKey(const ValueKey('rel'))).height,
+        greaterThanOrEqualTo(48),
+      );
+      for (final g in Game.catalog) {
+        await t.pumpWidget(const SizedBox());
+        await display(t, g, g.levels.length - 1);
+        await t.pump(const Duration(milliseconds: 100));
+        expect(t.takeException(), isNull, reason: g.name);
+        expect(find.bySemanticsLabel('Jeda'), findsOneWidget);
+      }
+      await t.pumpWidget(const SizedBox());
+    });
+  }
+  for (final w in [320.0, 360.0, 390.0, 412.0]) {
     testWidgets('Lebar $w dp · teks besar · keyboard · jeda dan hasil', (
       t,
     ) async {
@@ -270,7 +402,7 @@ void main() {
           await t.pump();
           t.view.resetViewInsets();
         }
-        await t.tap(find.byTooltip('Jeda'));
+        await t.tap(find.bySemanticsLabel('Jeda'));
         await t.pumpAndSettle();
         expect(find.text('Permainan dijeda'), findsOneWidget);
         if (g == Game.chain) {

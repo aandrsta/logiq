@@ -8,33 +8,48 @@ import 'games.dart';
 part 'game_art.dart';
 part 'orbit.dart';
 
-const ink = Color(0xff171a21),
-    graphite = Color(0xff343a44),
-    soft = Color(0xff58616f),
-    steel = Color(0xff8b94a1),
-    line = Color(0xffc7cdd5),
-    silver = Color(0xffdce1e8),
-    mist = Color(0xffeef1f5),
-    paper = Color(0xfffafbfc),
-    panel = Colors.white,
-    warning = Color(0xff99394a);
+part 'hardware.dart';
 
+const ink = Color(0xff192f30),
+    graphite = Color(0xff294343),
+    soft = Color(0xff485550),
+    steel = Color(0xff807967),
+    line = Color(0xffbeb69f),
+    silver = Color(0xffd9d2bb),
+    mist = Color(0xffeee5cf),
+    paper = Color(0xfffffcf4),
+    panel = Color(0xfffff9e9),
+    warning = Color(0xff9a3022),
+    pumpkin = Color(0xfff78736),
+    honey = Color(0xfff4c04b),
+    lcd = Color(0xffcbdbb1),
+    leaf = Color(0xff195e46),
+    blue = Color(0xff135c83),
+    brick = Color(0xffb84917);
 const heading = TextStyle(
-  fontFamily: "Roboto",
-  fontSize: 21,
+  fontFamily: 'Space',
+  fontFamilyFallback: ['Plex', 'Japanese'],
+  fontSize: 22,
   fontWeight: FontWeight.w700,
-  letterSpacing: -.6,
+  letterSpacing: -.65,
+  height: 1.18,
 );
 const label = TextStyle(
-  fontFamily: "Roboto",
-  fontSize: 12,
+  fontFamily: 'Plex',
+  fontSize: 13,
   fontWeight: FontWeight.w600,
-  letterSpacing: 1.15,
+  letterSpacing: .7,
   color: soft,
 );
+const counter = TextStyle(
+  fontFamily: 'Counter',
+  fontSize: 17,
+  fontWeight: FontWeight.w500,
+  color: ink,
+  height: 1.2,
+);
 const lift = [
-  BoxShadow(color: Color(0x0f263244), offset: Offset(0, 5), blurRadius: 12),
-  BoxShadow(color: Color(0x0c263244), offset: Offset(0, 1), blurRadius: 2),
+  BoxShadow(color: Color(0x35332920), offset: Offset(1, 2), blurRadius: 3),
 ];
 
 const controlCorner = Radius.circular(6);
@@ -44,9 +59,12 @@ const controlShape = RoundedRectangleBorder(borderRadius: controlRadius);
 ThemeData logiqTheme(bool feedback) {
   const field = OutlineInputBorder(
     borderRadius: controlRadius,
-    borderSide: BorderSide(color: line),
+    borderSide: BorderSide(color: steel),
   );
   return ThemeData(
+    fontFamily: 'Plex',
+    fontFamilyFallback: const ['Japanese'],
+    splashFactory: NoSplash.splashFactory,
     scaffoldBackgroundColor: mist,
     colorScheme: ColorScheme.fromSeed(
       seedColor: graphite,
@@ -78,18 +96,19 @@ ThemeData logiqTheme(bool feedback) {
       ),
     ),
     bottomSheetTheme: const BottomSheetThemeData(
-      backgroundColor: paper,
-      modalBackgroundColor: paper,
+      backgroundColor: mist,
+      modalBackgroundColor: mist,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
       ),
       dragHandleColor: line,
       dragHandleSize: Size(42, 4),
     ),
     dialogTheme: const DialogThemeData(
+      shape: RoundedRectangleBorder(borderRadius: controlRadius),
       backgroundColor: paper,
       titleTextStyle: TextStyle(
-        fontFamily: "Roboto",
+        fontFamily: 'Plex',
         fontSize: 21,
         fontWeight: FontWeight.bold,
         color: ink,
@@ -101,39 +120,24 @@ ThemeData logiqTheme(bool feedback) {
         enableFeedback: feedback,
         minimumSize: const Size.square(48),
         textStyle: const TextStyle(
-          fontFamily: "Roboto",
+          fontFamily: 'Plex',
           fontWeight: FontWeight.w600,
           fontSize: 14,
         ),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
-      style: OutlinedButton.styleFrom(
-        enableFeedback: feedback,
-        minimumSize: const Size(48, 50),
-        side: const BorderSide(color: line),
-        backgroundColor: paper,
-        shape: controlShape,
-      ),
+      style: keyStyle(feedback: feedback),
     ),
     filledButtonTheme: FilledButtonThemeData(
-      style: FilledButton.styleFrom(
-        enableFeedback: feedback,
-        minimumSize: const Size(48, 50),
-        shape: controlShape,
-        textStyle: const TextStyle(
-          fontFamily: "Roboto",
-          fontSize: 16,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
+      style: keyStyle(face: pumpkin, feedback: feedback),
     ),
     listTileTheme: ListTileThemeData(
       enableFeedback: feedback,
       textColor: ink,
       iconColor: soft,
       subtitleTextStyle: const TextStyle(
-        fontFamily: "Roboto",
+        fontFamily: 'Plex',
         color: soft,
         fontSize: 13,
         height: 1.4,
@@ -149,6 +153,19 @@ ThemeData logiqTheme(bool feedback) {
       ),
     ),
     dividerColor: line,
+    switchTheme: SwitchThemeData(
+      trackColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.selected) ? ink : silver,
+      ),
+      thumbColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.selected) ? honey : soft,
+      ),
+      thumbIcon: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.selected)
+            ? const Icon(Icons.check)
+            : const Icon(Icons.remove),
+      ),
+    ),
     chipTheme: const ChipThemeData(
       side: BorderSide.none,
       shape: controlShape,
@@ -161,7 +178,7 @@ ThemeData logiqTheme(bool feedback) {
     ),
     snackBarTheme: const SnackBarThemeData(
       backgroundColor: ink,
-      contentTextStyle: TextStyle(fontFamily: "Roboto", color: paper),
+      contentTextStyle: TextStyle(fontFamily: 'Plex', color: paper),
       behavior: SnackBarBehavior.floating,
     ),
   );
@@ -180,67 +197,33 @@ class Box extends StatelessWidget {
     super.key,
   });
 
-  BorderRadius get radius =>
-      tap == null ? BorderRadius.circular(20) : controlRadius;
-
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(borderRadius: radius, boxShadow: lift),
-    child: Material(
-      color: color,
-      borderRadius: radius,
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        enableFeedback: false,
-        onTap: tap,
+  Widget build(BuildContext context) {
+    if (tap != null) {
+      return OutlinedButton(
+        style: const ButtonStyle(
+          padding: WidgetStatePropertyAll(EdgeInsets.zero),
+        ),
+        onPressed: tap,
         child: Padding(padding: padding, child: child),
+      );
+    }
+    return Material(
+      color: color,
+      shape: const RoundedRectangleBorder(
+        borderRadius: controlRadius,
+        side: BorderSide(color: line),
       ),
-    ),
-  );
+      child: Padding(padding: padding, child: child),
+    );
+  }
 }
 
 class QuestionCard extends StatelessWidget {
   final Widget child;
   const QuestionCard(this.child, {super.key});
-
   @override
-  Widget build(BuildContext context) => Material(
-    color: ink,
-    borderRadius: BorderRadius.circular(22),
-    clipBehavior: Clip.antiAlias,
-    child: CustomPaint(
-      painter: const _QuestionBackdrop(),
-      child: Padding(padding: const EdgeInsets.all(16), child: child),
-    ),
-  );
-}
-
-class _QuestionBackdrop extends CustomPainter {
-  const _QuestionBackdrop();
-  @override
-  bool shouldRepaint(_QuestionBackdrop old) => false;
-  @override
-  void paint(Canvas canvas, Size size) {
-    final area = Offset.zero & size;
-    canvas.drawRect(
-      area,
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [graphite, ink, Color(0xff292f39)],
-        ).createShader(area),
-    );
-    final pen = Paint()
-      ..color = Colors.white12
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = .8;
-    for (final center in [area.bottomLeft, area.topRight]) {
-      for (final r in [36.0, 48.0, 68.0, 96.0]) {
-        canvas.drawCircle(center, r, pen);
-      }
-    }
-  }
+  Widget build(BuildContext context) => Display(child: child);
 }
 
 class GameIcon extends StatelessWidget {
@@ -253,112 +236,49 @@ class GameIcon extends StatelessWidget {
   );
 }
 
-class LogiqMark extends CustomPainter {
-  const LogiqMark();
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.scale(size.width / 132, size.height / 26);
-    final pen = Paint()
-      ..color = ink
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 4.6
-      ..strokeJoin = StrokeJoin.round;
-    canvas.drawPath(
-      Path()
-        ..moveTo(3, 3)
-        ..lineTo(3, 17)
-        ..quadraticBezierTo(3, 23, 10, 23)
-        ..lineTo(23, 23),
-      pen,
-    );
-    for (final x in [40.0, 115.0]) {
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromCenter(center: Offset(x, 13), width: 25, height: 20),
-          const Radius.circular(9),
-        ),
-        pen,
-      );
-    }
-    canvas.drawPath(
-      Path()
-        ..moveTo(84, 3)
-        ..lineTo(70, 3)
-        ..cubicTo(57, 3, 57, 23, 70, 23)
-        ..lineTo(82, 23)
-        ..quadraticBezierTo(85, 23, 85, 20)
-        ..lineTo(85, 13)
-        ..lineTo(74, 13),
-      pen,
-    );
-    canvas.drawLine(const Offset(94, 1), const Offset(94, 25), pen);
-    canvas.drawLine(const Offset(117, 15), const Offset(130, 25), pen);
-  }
-
-  @override
-  bool shouldRepaint(LogiqMark oldDelegate) => false;
-}
-
 class SectionTabs extends StatelessWidget {
   final Iterable<String> sections;
   final String selected;
   final ValueChanged<String> onSelect;
   const SectionTabs(this.sections, this.selected, this.onSelect, {super.key});
-
   @override
   Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, box) => DecoratedBox(
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: line)),
-      ),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minWidth: box.maxWidth),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              for (final title in sections)
-                Semantics(
-                  button: true,
-                  selected: title == selected,
-                  child: InkWell(
-                    onTap: () => onSelect(title),
-                    child: Container(
-                      alignment: Alignment.center,
-                      constraints: const BoxConstraints(
-                        minHeight: 48,
-                        minWidth: 48,
-                      ),
-                      padding: EdgeInsets.symmetric(
-                        horizontal: box.maxWidth < 325 ? 5 : 9,
-                      ),
-                      decoration: BoxDecoration(
-                        border: Border(
-                          bottom: BorderSide(
-                            width: 2.5,
-                            color: title == selected ? ink : Colors.transparent,
-                          ),
-                        ),
-                      ),
-                      child: Text(
-                        title,
-                        style: TextStyle(
-                          fontWeight: title == selected
-                              ? FontWeight.bold
-                              : FontWeight.w500,
-                          color: title == selected ? ink : soft,
-                          fontSize: sections.length > 4 ? 13 : 15,
-                        ),
-                      ),
+    builder: (context, box) {
+      final stack =
+          MediaQuery.textScalerOf(context).scale(14) > 17 || box.maxWidth < 310;
+      final keys = [
+        for (final title in sections)
+          Semantics(
+            selected: title == selected,
+            child: OutlinedButton(
+              style:
+                  keyStyle(
+                    face: title == selected ? honey : panel,
+                    selected: title == selected,
+                  ).copyWith(
+                    padding: const WidgetStatePropertyAll(
+                      EdgeInsets.symmetric(horizontal: 4, vertical: 8),
                     ),
                   ),
+              onPressed: () => onSelect(title),
+              child: Text(
+                title,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
                 ),
-            ],
+              ),
+            ),
           ),
-        ),
-      ),
-    ),
+      ];
+      return stack
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: keys,
+            )
+          : Row(children: [for (final k in keys) Expanded(child: k)]);
+    },
   );
 }
 
@@ -366,50 +286,74 @@ class Dock extends StatelessWidget {
   final int page;
   final ValueChanged<int> select;
   const Dock(this.page, this.select, {super.key});
-
   @override
   Widget build(BuildContext context) => SafeArea(
     top: false,
     child: Align(
       heightFactor: 1,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 480),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Divider(
-              height: 1,
-              thickness: 1,
-              indent: 16,
-              endIndent: 16,
-              color: silver,
-            ),
-            Row(
-              children: [
-                for (final tab in _Tab.values)
-                  Expanded(
-                    child: Semantics(
-                      label: tab.label,
-                      selected: tab.index == page,
-                      button: true,
-                      child: InkResponse(
-                        radius: 26,
-                        onTap: () => select(tab.index),
-                        child: SizedBox(
-                          height: 60,
-                          child: Center(
-                            child: CustomPaint(
-                              size: const Size.square(28),
-                              painter: _TabGlyph(tab, tab.index == page),
+        constraints: const BoxConstraints(maxWidth: 600),
+        child: DecoratedBox(
+          decoration: const BoxDecoration(
+            color: graphite,
+            border: Border(top: BorderSide(color: steel, width: 2)),
+          ),
+          child: Row(
+            children: [
+              for (final tab in _Tab.values)
+                Expanded(
+                  flex: tab.index == 0 ? 12 : 10,
+                  child: Semantics(
+                    label: tab.label,
+                    selected: tab.index == page,
+                    button: true,
+                    excludeSemantics: true,
+                    onTap: () => select(tab.index),
+                    child: OutlinedButton(
+                      style:
+                          keyStyle(
+                            face: page == tab.index
+                                ? const Color(0xffe5d9b9)
+                                : panel,
+                            selected: page == tab.index,
+                          ).copyWith(
+                            padding: const WidgetStatePropertyAll(
+                              EdgeInsets.symmetric(vertical: 8, horizontal: 2),
+                            ),
+                            minimumSize: const WidgetStatePropertyAll(
+                              Size(48, 68),
                             ),
                           ),
-                        ),
+                      onPressed: () => select(tab.index),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              if (page == tab.index) const Led(),
+                              CustomPaint(
+                                size: const Size.square(24),
+                                painter: _TabGlyph(tab, tab.index == page),
+                              ),
+                              if (page == tab.index) const SizedBox(width: 10),
+                            ],
+                          ),
+                          Text(
+                            tab.label,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 14,
+                              height: 1.3,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
-              ],
-            ),
-          ],
+                ),
+            ],
+          ),
         ),
       ),
     ),
@@ -526,61 +470,57 @@ class Medals extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
-      final unit = min(box.maxWidth / 5, 82.0);
-      final slots = <(int, double, double)>[];
-      int i = 0, row = 0;
-      while (i < names.length) {
-        final count = min(row.isEven ? 4 : 5, names.length - i);
-        for (int x = 0; x < count; x++) {
-          slots.add((
-            i++,
-            box.maxWidth / 2 + unit * (x - count / 2),
-            row * unit * .88,
-          ));
-        }
-        row++;
-      }
-      return SizedBox(
-        height: unit * (row * .88 + .24),
-        child: Stack(
-          children: [
-            for (final (index, x, y) in slots)
-              Positioned(
-                left: x,
-                top: y,
-                width: unit,
-                height: unit * 1.12,
-                child: Semantics(
-                  button: true,
-                  selected: selected == names[index],
-                  label:
-                      '${names[index]}, ${earned.contains(names[index]) ? 'terbuka' : 'terkunci'}',
-                  child: GestureDetector(
-                    onTap: () => onSelect(names[index]),
-                    child: CustomPaint(
-                      painter: _Medallion(
-                        selected == names[index],
-                        earned.contains(names[index]),
+      final unit = min(box.maxWidth / (box.maxWidth < 320 ? 4 : 5), 80.0);
+      return Wrap(
+        alignment: WrapAlignment.center,
+        children: [
+          for (final (i, name) in names.indexed)
+            SizedBox.square(
+              dimension: unit,
+              child: Semantics(
+                selected: name == selected,
+                button: true,
+                label:
+                    '$name, ${earned.contains(name) ? 'terbuka' : 'terkunci'}${pinned.contains(name) ? ', disematkan' : ''}',
+                child: InkWell(
+                  enableFeedback:
+                      Theme.of(context).listTileTheme.enableFeedback ?? false,
+                  onTap: () => onSelect(name),
+                  child: Padding(
+                    padding: const EdgeInsets.all(4),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: earned.contains(name)
+                            ? [ink, leaf, blue, warning][i % 4]
+                            : silver,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: earned.contains(name) ? honey : steel,
+                          width: 2,
+                        ),
+                        boxShadow: [
+                          if (name == selected)
+                            const BoxShadow(color: brick, spreadRadius: 2),
+                          if (earned.contains(name)) ...lift,
+                        ],
                       ),
                       child: Stack(
                         alignment: Alignment.center,
                         children: [
                           Icon(
-                            symbols[index],
-                            size: unit * .44,
-                            color: selected == names[index]
-                                ? panel
-                                : earned.contains(names[index])
-                                ? ink
-                                : soft,
+                            symbols[i],
+                            color: earned.contains(name) ? honey : soft,
+                            size: unit * .42,
                           ),
-                          if (pinned.contains(names[index]))
-                            const Align(
-                              alignment: Alignment(0, .82),
+                          if (pinned.contains(name) || !earned.contains(name))
+                            Align(
+                              alignment: Alignment.bottomRight,
                               child: Icon(
-                                Icons.push_pin_rounded,
-                                size: 14,
-                                color: steel,
+                                earned.contains(name)
+                                    ? Icons.push_pin
+                                    : Icons.lock,
+                                color: ink,
+                                size: 16,
                               ),
                             ),
                         ],
@@ -589,63 +529,9 @@ class Medals extends StatelessWidget {
                   ),
                 ),
               ),
-          ],
-        ),
+            ),
+        ],
       );
     },
   );
-}
-
-class _Medallion extends CustomPainter {
-  final bool selected, earned;
-  const _Medallion(this.selected, this.earned);
-  @override
-  bool shouldRepaint(_Medallion old) =>
-      old.selected != selected || old.earned != earned;
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.translate(size.width / 2, size.height / 2);
-    final r = size.width * .504;
-    final path = Path()
-      ..addPolygon([
-        for (int i = 0; i < 6; i++)
-          Offset.fromDirection(i * pi / 3 - pi / 2, r),
-      ], true);
-    final area = path.getBounds();
-    canvas.drawPath(
-      path,
-      Paint()
-        ..shader =
-            (selected
-                    ? _carbon
-                    : earned
-                    ? _metal
-                    : const LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [paper, silver],
-                      ))
-                .createShader(area),
-    );
-    canvas.drawPath(
-      path,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2
-        ..strokeJoin = StrokeJoin.round
-        ..color = selected
-            ? ink
-            : earned
-            ? steel
-            : line,
-    );
-    canvas.scale(.87);
-    canvas.drawPath(
-      path,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1
-        ..color = selected ? Colors.white38 : panel,
-    );
-  }
 }
